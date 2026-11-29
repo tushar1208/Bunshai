@@ -339,30 +339,33 @@
             courseTimedSelect.addEventListener('change', syncTimedCourseTitle);
         }
 
-        // 5-second timed popups (course counseling popup on /courses/*, welcome consultation popup elsewhere)
+        // Timed popups: 1s course counseling popup on /courses/*, 5s welcome consultation popup elsewhere
         const path = window.location.pathname || '/';
         const isCoursesPage = path === '/courses' || path.startsWith('/courses/');
         const isInternalAdmin = path.startsWith('/admin') || path.startsWith('/whatsapp');
 
         if (!isInternalAdmin) {
-            setTimeout(function () {
-                if (anyModalOpen()) return;
-                if (isCoursesPage) {
+            if (isCoursesPage) {
+                setTimeout(function () {
+                    if (anyModalOpen()) return;
                     let seenCourse = false;
                     try { seenCourse = sessionStorage.getItem('bunshai_course_popup_seen') === '1'; } catch (e) {}
                     if (!seenCourse && document.getElementById('courseTimedModal')) {
                         try { sessionStorage.setItem('bunshai_course_popup_seen', '1'); } catch (e) {}
                         openModal('courseTimedModal');
                     }
-                } else {
+                }, 1000);
+            } else {
+                setTimeout(function () {
+                    if (anyModalOpen()) return;
                     let seenWelcome = false;
                     try { seenWelcome = sessionStorage.getItem('bunshai_welcome_popup_seen') === '1'; } catch (e) {}
                     if (!seenWelcome && document.getElementById('welcomePopupModal')) {
                         try { sessionStorage.setItem('bunshai_welcome_popup_seen', '1'); } catch (e) {}
                         openModal('welcomePopupModal');
                     }
-                }
-            }, 5000);
+                }, 5000);
+            }
         }
     });
 })();

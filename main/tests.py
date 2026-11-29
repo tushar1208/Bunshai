@@ -1182,6 +1182,7 @@ class RenderDeploymentAndMobileMenuTests(TestCase):
         site_js = (static_root / 'js' / 'site.js').read_text(encoding='utf-8')
         theme_css = (static_root / 'css' / 'theme.css').read_text(encoding='utf-8')
         self.assertIn('5000', site_js)
+        self.assertIn('1000', site_js)
         self.assertIn("openModal('welcomePopupModal')", site_js)
         self.assertIn("openModal('courseTimedModal')", site_js)
         self.assertIn('border-radius: 999px', theme_css)

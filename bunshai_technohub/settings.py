@@ -172,7 +172,7 @@ STORAGES = {
         'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
     },
 }
-WHITENOISE_MAX_AGE = 86400 if not DEBUG else 0
+WHITENOISE_MAX_AGE = 300 if not DEBUG else 0
 
 # Media files
 MEDIA_URL = '/media/'
