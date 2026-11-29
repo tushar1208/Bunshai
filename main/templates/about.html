@@ -475,6 +475,20 @@
                     </div>
                 </div>
             </div>
+            {% for exp in published_client_experiences %}
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <p>"{{ exp.experience }}"</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">{{ exp.initials }}</div>
+                    <div class="author-info">
+                        <h4>{{ exp.client_name }}</h4>
+                        <p>{{ exp.company_or_role }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
         </div>
     </div>
 </section>

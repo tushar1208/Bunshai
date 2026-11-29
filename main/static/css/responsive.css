@@ -173,7 +173,9 @@ svg {
     }
 
     .featured-spotlight,
-    .article-layout-grid {
+    .article-layout-grid,
+    .exp-layout-grid,
+    .feedback-layout-grid {
         grid-template-columns: 1fr;
     }
 
@@ -258,6 +260,7 @@ svg {
     .subscribe-grid,
     .pillars-grid,
     .related-courses-grid,
+    .exp-published-grid,
     .services-content,
     .content-grid,
     .cloud-platforms,
@@ -366,6 +369,17 @@ svg {
         flex-direction: column;
     }
 
+    .testimonials-cta .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .proposal-popup,
+    .bs-timed-modal,
+    .modal {
+        padding: 10px;
+    }
+
     #captchaText {
         font-size: 1.45rem;
         letter-spacing: 4px;
@@ -437,6 +451,7 @@ svg {
     .lets-connect-btn,
     .cta-btn,
     .submit-btn,
+    .bs-submit-btn,
     .btn-solid-course,
     .btn-outline-course,
     .btn-syllabus-course,

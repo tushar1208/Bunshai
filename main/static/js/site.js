@@ -138,6 +138,19 @@
         supportTicketForm: { url: '/support/ticket/' },
         careerApplicationForm: { url: '/career/' },
         serviceInquiryForm: { url: '/service-inquiry/', ok: () => window.hideServiceInquiryPopup() },
+        clientExperienceForm: {
+            url: '/share-experience/',
+            ok: () => {
+                const ratingInput = document.getElementById('clientRatingInput');
+                if (ratingInput) ratingInput.value = '5';
+                const picker = document.getElementById('clientStarPicker');
+                if (picker) {
+                    picker.querySelectorAll('button[data-rating]').forEach(b => b.classList.add('active'));
+                }
+                const label = document.getElementById('clientRatingLabel');
+                if (label) label.textContent = '5 / 5 — Excellent';
+            },
+        },
         courseEnrollForm: { url: '/courses/enroll/' },
         courseEnrollModalForm: { url: '/courses/enroll/', ok: () => window.hideCourseEnrollPopup() },
         courseTimedForm: {
@@ -400,10 +413,7 @@
         const year = document.getElementById('currentYear');
         if (year) year.textContent = new Date().getFullYear();
 
-        // Interactive 5-star rating picker for Courses student feedback form
-        const starPicker = document.getElementById('feedbackStarPicker');
-        const ratingInput = document.getElementById('feedbackRatingInput');
-        const ratingLabel = document.getElementById('feedbackRatingLabel');
+        // Interactive 5-star rating pickers (Courses student feedback & Client Share Experience)
         const ratingLabels = {
             1: '1 / 5 — Needs Improvement',
             2: '2 / 5 — Fair',
@@ -411,7 +421,13 @@
             4: '4 / 5 — Very Good',
             5: '5 / 5 — Excellent',
         };
-        if (starPicker && ratingInput) {
+        document.querySelectorAll('.star-rating-picker').forEach(starPicker => {
+            const inputId = starPicker.dataset.ratingInput || 'feedbackRatingInput';
+            const labelId = starPicker.dataset.ratingLabel || 'feedbackRatingLabel';
+            const ratingInput = document.getElementById(inputId);
+            const ratingLabel = document.getElementById(labelId);
+            if (!ratingInput) return;
+
             const starBtns = starPicker.querySelectorAll('button[data-rating]');
             const paintStars = (val) => {
                 starBtns.forEach(b => {
@@ -432,7 +448,7 @@
             starPicker.addEventListener('mouseleave', () => {
                 paintStars(parseInt(ratingInput.value, 10) || 5);
             });
-        }
+        });
 
         // Sync timed course popup dropdown & pre-select current course on course detail pages
         const courseTimedSelect = document.getElementById('courseTimedSelect');

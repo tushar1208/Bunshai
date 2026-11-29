@@ -32,6 +32,7 @@ urlpatterns = [
 
     # Contact & Forms
     path('contact/', views.contact, name='contact'),
+    path('share-experience/', views.share_experience, name='share_experience'),
     path('subscribe/', views.subscribe_page, name='subscribe_page'),
     path('subscribe/submit/', views.subscribe, name='subscribe'),
     path('proposal-request/', views.proposal_request, name='proposal_request'),

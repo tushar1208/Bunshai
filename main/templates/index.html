@@ -567,10 +567,34 @@
                     </div>
                 </div>
             </div>
+            {% for exp in published_client_experiences %}
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <div class="quote-icon">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+                    <p>"{{ exp.experience }}"</p>
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar author-avatar-initials" aria-label="{{ exp.client_name }}">
+                        <span>{{ exp.initials }}</span>
+                    </div>
+                    <div class="author-info">
+                        <h4>{{ exp.client_name }}</h4>
+                        <p>{{ exp.company_or_role }}</p>
+                        <div class="rating" aria-label="{{ exp.rating }} out of 5 stars">
+                            {% for i in "12345" %}
+                            <i class="{% if forloop.counter <= exp.rating %}fas{% else %}far{% endif %} fa-star"></i>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
         </div>
         
         <div class="testimonials-cta">
-            <a href="{% url 'contact' %}" class="btn-secondary">
+            <a href="{% url 'share_experience' %}" class="btn-secondary">
                 <i class="fas fa-comment"></i> Share Your Experience
             </a>
         </div>

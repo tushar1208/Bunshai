@@ -562,4 +562,41 @@ class StudentFeedback(models.Model):
         return ''.join(parts[:2])
 
 
+class ClientExperience(models.Model):
+    """Client testimonial submitted via /share-experience/; admin controls website publishing."""
+
+    RATING_CHOICES = [(i, f"{i} Star{'s' if i > 1 else ''}") for i in range(1, 6)]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    client_name = models.CharField(max_length=100)
+    client_email = models.EmailField(validators=[EmailValidator()])
+    company_or_role = models.CharField(max_length=150)
+    service_used = models.CharField(max_length=100, blank=True, default='')
+    rating = models.PositiveSmallIntegerField(default=5, choices=RATING_CHOICES)
+    experience = models.TextField(max_length=1500)
+    is_published = models.BooleanField(
+        default=False,
+        db_index=True,
+        help_text='Check to place this client experience on the website.',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Client Experience'
+        verbose_name_plural = 'Client Experiences'
+
+    def __str__(self):
+        state = 'Published' if self.is_published else 'Pending'
+        return f"{self.client_name} ({self.rating}★) [{state}]"
+
+    @property
+    def initials(self):
+        parts = [p[0].upper() for p in self.client_name.split() if p]
+        if not parts:
+            return 'CL'
+        return ''.join(parts[:2])
+
+
 

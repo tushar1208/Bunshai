@@ -53,6 +53,9 @@ SHEET_SPEC = {
     'student_feedback': [('Student Name', 'student_name'), ('Email', 'student_email'),
                          ('Role', 'student_role'), ('Course', 'course_title'),
                          ('Rating', 'rating'), ('Feedback', 'feedback')],
+    'client_experiences': [('Client Name', 'client_name'), ('Email', 'client_email'),
+                           ('Company / Role', 'company_or_role'), ('Service', 'service_used'),
+                           ('Rating', 'rating'), ('Experience', 'experience')],
 }
 
 HEADERS = ['Timestamp', 'Name', 'Email', 'Phone', 'Data']

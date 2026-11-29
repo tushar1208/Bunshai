@@ -1271,6 +1271,94 @@ class RenderDeploymentAndMobileMenuTests(TestCase):
         after_delete = Client().get('/courses/')
         self.assertNotContains(after_delete, 'Meera Krishnan')
 
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        GOOGLE_SHEET_ID='',
+    )
+    def test_client_experience_page_submission_and_admin_publish_toggle(self):
+        from main.models import ClientExperience
+
+        home_resp = self.client.get('/')
+        self.assertEqual(home_resp.status_code, 200)
+        self.assertContains(home_resp, 'href="/share-experience/"')
+
+        page_resp = self.client.get('/share-experience/')
+        self.assertEqual(page_resp.status_code, 200)
+        self.assertContains(page_resp, 'id="clientExperienceForm"')
+
+        # Client submits experience -> saved as is_published=False (not shown on site yet)
+        post_resp = self.client.post(
+            '/share-experience/',
+            {
+                'client_name': 'Neha Kapoor',
+                'client_email': 'neha.private@example.com',
+                'company_or_role': 'Director, Apex Logistics',
+                'service_used': 'Cloud Solutions & FinOps',
+                'rating': 5,
+                'experience': 'BunShai migrated our production cluster cleanly and reduced monthly cloud spend by 35%.',
+                'honeypot': '',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(post_resp.status_code, 200)
+        self.assertTrue(post_resp.json()['success'])
+
+        exp = ClientExperience.objects.get(client_email='neha.private@example.com')
+        self.assertFalse(exp.is_published)
+
+        self.assertNotContains(Client().get('/'), 'Neha Kapoor')
+        self.assertNotContains(Client().get('/share-experience/'), 'Neha Kapoor')
+
+        # Admin views submission and places it on the website via admin action
+        admin_user = User.objects.create_superuser('expadmin', 'exp@example.com', 'StrongPass123!')
+        self.client.force_login(admin_user)
+        changelist = self.client.get('/admin/main/clientexperience/')
+        self.assertEqual(changelist.status_code, 200)
+        self.assertContains(changelist, 'Neha Kapoor')
+        self.assertContains(changelist, f'/admin/main/clientexperience/{exp.pk}/delete/')
+
+        pub_resp = self.client.post(
+            '/admin/main/clientexperience/',
+            {
+                'action': 'publish_on_website',
+                '_selected_action': [str(exp.pk)],
+            },
+            follow=True,
+        )
+        self.assertEqual(pub_resp.status_code, 200)
+        exp.refresh_from_db()
+        self.assertTrue(exp.is_published)
+
+        public_home = Client().get('/')
+        self.assertContains(public_home, 'Neha Kapoor')
+        self.assertContains(public_home, 'Director, Apex Logistics')
+        self.assertNotContains(public_home, 'neha.private@example.com')
+
+        public_share = Client().get('/share-experience/')
+        self.assertContains(public_share, 'Neha Kapoor')
+
+        # Admin removes it from the website -> hidden again
+        self.client.post(
+            '/admin/main/clientexperience/',
+            {
+                'action': 'remove_from_website',
+                '_selected_action': [str(exp.pk)],
+            },
+            follow=True,
+        )
+        exp.refresh_from_db()
+        self.assertFalse(exp.is_published)
+        self.assertNotContains(Client().get('/'), 'Neha Kapoor')
+
+        # Admin can also permanently delete it
+        del_resp = self.client.post(
+            f'/admin/main/clientexperience/{exp.pk}/delete/',
+            {'post': 'yes'},
+            follow=True,
+        )
+        self.assertEqual(del_resp.status_code, 200)
+        self.assertFalse(ClientExperience.objects.filter(pk=exp.pk).exists())
+
 
 
 

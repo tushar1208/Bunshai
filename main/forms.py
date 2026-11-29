@@ -4,7 +4,7 @@ from django import forms
 from .courses_data import COURSES_BY_SLUG
 from .models import (
     ContactMessage, ServiceInquiry, ProposalRequest, CareerApplication,
-    CourseEnrollment, SyllabusDownload, StudentFeedback,
+    CourseEnrollment, SyllabusDownload, StudentFeedback, ClientExperience,
 )
 
 TEXT = {'class': 'form-control'}
@@ -206,4 +206,43 @@ class StudentFeedbackForm(forms.ModelForm):
             raise forms.ValidationError("Please share at least 10 characters of feedback.")
         if len(text) > 1500:
             raise forms.ValidationError("Feedback must be under 1500 characters.")
+        return text
+
+
+class ClientExperienceForm(forms.ModelForm):
+    honeypot = forms.CharField(required=False, widget=forms.HiddenInput, label='')
+
+    class Meta:
+        model = ClientExperience
+        fields = ['client_name', 'client_email', 'company_or_role', 'service_used', 'rating', 'experience']
+
+    def clean_honeypot(self):
+        if self.cleaned_data.get('honeypot'):
+            raise forms.ValidationError("Spam detected.")
+        return ''
+
+    def clean_client_name(self):
+        name = self.cleaned_data['client_name'].strip()
+        if len(name) < 2:
+            raise forms.ValidationError("Please enter your full name (minimum 2 characters)")
+        return name
+
+    def clean_company_or_role(self):
+        val = self.cleaned_data['company_or_role'].strip()
+        if len(val) < 2:
+            raise forms.ValidationError("Please enter your company name or role")
+        return val
+
+    def clean_rating(self):
+        rating = self.cleaned_data.get('rating')
+        if rating is None or int(rating) < 1 or int(rating) > 5:
+            raise forms.ValidationError("Rating must be between 1 and 5 stars.")
+        return int(rating)
+
+    def clean_experience(self):
+        text = self.cleaned_data['experience'].strip()
+        if len(text) < 15:
+            raise forms.ValidationError("Please share at least 15 characters about your experience.")
+        if len(text) > 1500:
+            raise forms.ValidationError("Experience must be under 1500 characters.")
         return text

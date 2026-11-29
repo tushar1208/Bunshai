@@ -1869,6 +1869,9 @@
     border-radius: 16px;
     padding: 22px;
     box-shadow: var(--shadow-sm);
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
@@ -1950,13 +1953,16 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 11px;
+    padding: 5px 11px;
     border-radius: 999px;
     background: #fffbeb;
     border: 1px solid #fde68a;
     color: var(--primary-dark);
     font-size: 0.78rem;
     font-weight: 600;
+    max-width: 100%;
+    line-height: 1.35;
+    overflow-wrap: break-word;
 }
 
 .feedback-date {
@@ -1973,6 +1979,9 @@
     box-shadow: var(--shadow-lg);
     position: sticky;
     top: 94px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
 }
 
 .feedback-form-head {
@@ -2038,11 +2047,30 @@
 
 @media (max-width: 576px) {
     .student-feedback-section {
-        padding: 52px 0;
+        padding: 48px 0;
+    }
+
+    .feedback-rating-pill {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        white-space: normal;
+        text-align: center;
     }
 
     .feedback-card,
     .feedback-form-card {
         padding: 18px 16px;
+    }
+
+    .star-rating-picker button {
+        min-width: 34px;
+        min-height: 34px;
+    }
+
+    .star-rating-label {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 2px;
     }
 }

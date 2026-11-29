@@ -23,14 +23,15 @@ from ipware import get_client_ip
 from .blog_engine import ensure_blog_seeded, get_week_context, get_weekly_blog_feed
 from .courses_data import COURSE_CATEGORIES, COURSES, COURSES_BY_SLUG
 from .forms import (
-    CareerApplicationForm, ContactForm, CourseEnrollmentForm, ProposalRequestForm,
-    ServiceInquiryForm, StudentFeedbackForm, SubscribeForm, SupportTicketForm,
-    SyllabusDownloadForm,
+    CareerApplicationForm, ClientExperienceForm, ContactForm, CourseEnrollmentForm,
+    ProposalRequestForm, ServiceInquiryForm, StudentFeedbackForm, SubscribeForm,
+    SupportTicketForm, SyllabusDownloadForm,
 )
 from .google_sheets import save_to_google_sheet
 from .models import (
-    BlogPost, ChatbotMessage, ChatbotSession, ChatbotUnanswered, ContactMessage, PageView,
-    StudentFeedback, Subscriber, SupportTicket, SyllabusDownload,
+    BlogPost, ChatbotMessage, ChatbotSession, ChatbotUnanswered, ClientExperience,
+    ContactMessage, PageView, StudentFeedback, Subscriber, SupportTicket,
+    SyllabusDownload,
 )
 from .syllabus_pdf import (
     generate_course_syllabus_pdf, generate_privacy_policy_pdf, generate_terms_pdf,
@@ -139,6 +140,7 @@ def home(request):
     return render(request, 'index.html', {
         'latest_blog_posts': blog_feed['trending_posts'],
         'blog_week_info': blog_feed['week_info'],
+        'published_client_experiences': ClientExperience.objects.filter(is_published=True)[:8],
     })
 
 
@@ -305,7 +307,9 @@ def blog_rss_feed(request):
 @ensure_csrf_cookie
 def about(request):
     log_page_view(request)
-    return render(request, 'about.html')
+    return render(request, 'about.html', {
+        'published_client_experiences': ClientExperience.objects.filter(is_published=True)[:6],
+    })
 
 
 @ensure_csrf_cookie
@@ -527,6 +531,51 @@ def service_inquiry(request):
     if not hasattr(result, 'pk'):
         return result
     return respond(request, True, 'Thank you for your inquiry! We will contact you soon.', 'services')
+
+
+@ensure_csrf_cookie
+def share_experience(request):
+    if request.method == 'POST':
+        if rate_limited(request, 'share_experience', limit=8):
+            return respond(
+                request,
+                False,
+                'Too many submissions. Please try again shortly.',
+                'share_experience',
+                status=429,
+            )
+        form = ClientExperienceForm(request.POST)
+        if not form.is_valid():
+            return respond(
+                request,
+                False,
+                'Please fill in all required fields correctly.',
+                'share_experience',
+                errors=form_errors(form),
+            )
+        obj = form.save(commit=False)
+        obj.is_published = False
+        obj.ip_address, _ = get_client_info(request)
+        obj.save()
+        notify('Client Experience', 'client_experiences', {
+            'client_name': obj.client_name,
+            'client_email': obj.client_email,
+            'company_or_role': obj.company_or_role,
+            'service_used': obj.service_used,
+            'rating': obj.rating,
+            'experience': obj.experience,
+        })
+        return respond(
+            request,
+            True,
+            'Thank you for sharing your experience! Our team will review it before placing it on the website.',
+            'share_experience',
+        )
+
+    log_page_view(request)
+    return render(request, 'share_experience.html', {
+        'published_experiences': ClientExperience.objects.filter(is_published=True)[:12],
+    })
 
 
 def _feedback_context(course_slug=None):

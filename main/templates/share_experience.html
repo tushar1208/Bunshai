@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Share Your Experience - BunShai TECHNOHUB{% endblock %}
+{% block meta_description %}Worked with BunShai TECHNOHUB? Share your project experience and feedback with our team.{% endblock %}
+{% block breadcrumb_title %}Share Your Experience{% endblock %}
+{% block page_header %}
+<div class="compact-breadcrumb-bar">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">Home</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Share Your Experience</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.exp-hero {
+    background: radial-gradient(circle at 18% 20%, rgba(136, 19, 55, 0.45), transparent 55%),
+                linear-gradient(135deg, #0a0f1e 0%, #161026 52%, #4a071d 100%);
+    color: #ffffff;
+    padding: 58px 0 60px;
+    text-align: center;
+}
+.exp-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 15px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+.exp-hero h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 14px;
+    background: linear-gradient(110deg, #ffffff 0%, #fef3c7 65%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.exp-hero p {
+    max-width: 680px;
+    margin: 0 auto;
+    color: rgba(248, 250, 252, 0.9);
+    font-size: 1.06rem;
+    line-height: 1.7;
+}
+.exp-main-section {
+    padding: 64px 0;
+    background: var(--light);
+}
+.exp-layout-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr;
+    gap: 32px;
+    align-items: start;
+}
+.exp-form-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--primary);
+    border-radius: 20px;
+    padding: 32px 30px;
+    box-shadow: var(--shadow-lg);
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.exp-form-card h2 {
+    margin: 0 0 6px;
+    color: var(--dark);
+    font-size: 1.5rem;
+}
+.exp-form-subtitle {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+.exp-info-card {
+    background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 55%),
+                linear-gradient(145deg, #0a0f1e 0%, #1d1025 58%, #4a071d 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 30px 26px;
+    box-shadow: var(--shadow-lg);
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.exp-info-card h3 {
+    color: #ffffff;
+    font-size: 1.3rem;
+    margin: 0 0 12px;
+}
+.exp-info-card p {
+    color: rgba(241, 245, 249, 0.88);
+    font-size: 0.93rem;
+    line-height: 1.65;
+    margin-bottom: 18px;
+}
+.exp-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 22px;
+    display: grid;
+    gap: 12px;
+}
+.exp-checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: #f8fafc;
+}
+.exp-checklist i {
+    color: #fbbf24;
+    margin-top: 4px;
+    flex-shrink: 0;
+}
+.exp-review-note {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 15px 16px;
+    font-size: 0.86rem;
+    color: #fde68a;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.exp-star-picker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+}
+.exp-star-picker button {
+    background: none;
+    border: none;
+    padding: 2px 3px;
+    font-size: 1.25rem;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+.exp-star-picker button.active,
+.exp-star-picker button:hover {
+    color: #f59e0b;
+    transform: scale(1.1);
+}
+.exp-star-label {
+    margin-left: auto;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--primary);
+}
+.exp-published-section {
+    padding: 64px 0;
+    background: #ffffff;
+    border-top: 1px solid var(--border-color);
+}
+.exp-published-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 24px;
+    margin-top: 32px;
+}
+.exp-story-card {
+    background: #fafaf9;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.exp-story-quote {
+    color: var(--dark-light);
+    font-size: 0.96rem;
+    line-height: 1.68;
+    margin: 0;
+}
+.exp-story-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+.exp-story-author {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+.exp-story-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.exp-story-author strong {
+    display: block;
+    color: var(--dark);
+    font-size: 0.98rem;
+}
+.exp-story-author small {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+.exp-story-stars {
+    color: #f59e0b;
+    font-size: 0.88rem;
+    display: inline-flex;
+    gap: 2px;
+}
+@media (max-width: 992px) {
+    .exp-layout-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 576px) {
+    .exp-hero {
+        padding: 40px 0 42px;
+    }
+    .exp-main-section,
+    .exp-published-section {
+        padding: 44px 0;
+    }
+    .exp-form-card,
+    .exp-info-card,
+    .exp-story-card {
+        padding: 20px 16px;
+    }
+    .exp-star-picker button {
+        min-width: 34px;
+        min-height: 34px;
+    }
+    .exp-star-label {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 2px;
+    }
+}
+@media (max-width: 480px) {
+    .exp-form-card .form-input {
+        font-size: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="exp-hero">
+    <div class="container">
+        <span class="exp-hero-badge"><i class="fas fa-star"></i> Client Stories &amp; Testimonials</span>
+        <h1>Share Your Experience With BunShai TECHNOHUB</h1>
+        <p>Your feedback shapes how we build, innovate, and deliver. Tell us about your project journey with our engineering, cloud, security, or digital growth teams.</p>
+    </div>
+</section>
+
+<section class="exp-main-section">
+    <div class="container">
+        <div class="exp-layout-grid">
+            <div class="exp-form-card">
+                <h2>Tell Us About Your Project Experience</h2>
+                <p class="exp-form-subtitle">Submit your review below. Every submission goes to our admin team for verification before appearing on the website.</p>
+
+                <form id="clientExperienceForm" method="POST" action="{% url 'share_experience' %}" class="bs-elegant-form">
+                    {% csrf_token %}
+                    <div style="display:none;"><input type="text" name="honeypot" tabindex="-1" autocomplete="off"></div>
+                    <input type="hidden" id="clientRatingInput" name="rating" value="5">
+
+                    <div class="form-group">
+                        <label>Overall Rating *</label>
+                        <div class="star-rating-picker exp-star-picker"
+                             id="clientStarPicker"
+                             data-rating-input="clientRatingInput"
+                             data-rating-label="clientRatingLabel"
+                             role="radiogroup"
+                             aria-label="Client experience rating">
+                            <button type="button" data-rating="1" aria-label="1 star"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="2" aria-label="2 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="3" aria-label="3 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="4" aria-label="4 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="5" class="active" aria-label="5 stars"><i class="fas fa-star"></i></button>
+                            <span class="exp-star-label" id="clientRatingLabel">5 / 5 — Excellent</span>
+                        </div>
+                    </div>
+
+                    <div class="bs-form-grid">
+                        <div class="form-group">
+                            <label for="ceName">Your Full Name *</label>
+                            <input id="ceName" type="text" name="client_name" placeholder="e.g. Vikram Mehta" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="ceEmail">Email Address * <small style="font-weight:400;color:#64748b;">(kept private)</small></label>
+                            <input id="ceEmail" type="email" name="client_email" placeholder="you@company.com" required class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="bs-form-grid">
+                        <div class="form-group">
+                            <label for="ceCompany">Company / Designation *</label>
+                            <input id="ceCompany" type="text" name="company_or_role" placeholder="e.g. Founder, Apex Retail" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="ceService">Service / Solution Used</label>
+                            <select id="ceService" name="service_used" class="form-input">
+                                <option value="">Select service (optional)</option>
+                                <option value="Software &amp; Web Development">Software &amp; Web Development</option>
+                                <option value="IT Consulting &amp; AI Strategy">IT Consulting &amp; AI Strategy</option>
+                                <option value="Cloud Solutions &amp; FinOps">Cloud Solutions &amp; FinOps</option>
+                                <option value="Digital Marketing &amp; SEO">Digital Marketing &amp; SEO</option>
+                                <option value="Cybersecurity &amp; VAPT">Cybersecurity &amp; VAPT</option>
+                                <option value="Data Analytics &amp; BI">Data Analytics &amp; BI</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ceExperience">Your Experience *</label>
+                        <textarea id="ceExperience" name="experience" rows="4" minlength="15" maxlength="1500"
+                                  placeholder="Share how our team helped your business, project outcomes, and communication..."
+                                  required class="form-input"></textarea>
+                    </div>
+
+                    <button type="submit" class="bs-submit-btn">
+                        <span>Submit Your Experience</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+
+            <aside class="exp-info-card">
+                <h3>Why Your Story Matters</h3>
+                <p>Authentic feedback helps future partners understand what working with BunShai TECHNOHUB feels like from discovery to launch.</p>
+                <ul class="exp-checklist">
+                    <li><i class="fas fa-check-circle"></i> <span>Share business outcomes, speed, or engineering quality you experienced.</span></li>
+                    <li><i class="fas fa-shield-alt"></i> <span>Your email stays strictly private and is never displayed publicly.</span></li>
+                    <li><i class="fas fa-user-check"></i> <span>Admins review every submission before placing it on the homepage.</span></li>
+                </ul>
+                <div class="exp-review-note">
+                    <i class="fas fa-envelope" style="margin-right:6px;"></i>
+                    Need immediate project support? Reach us directly at <strong>info@bunshaitechnohub.com</strong> or <strong>+91 8091401208</strong>.
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+{% if published_experiences %}
+<section class="exp-published-section">
+    <div class="container">
+        <div class="section-header" style="text-align:center;">
+            <h2>Featured Client Experiences</h2>
+            <p class="subtitle">Approved stories from clients who partnered with BunShai TECHNOHUB</p>
+        </div>
+
+        <div class="exp-published-grid">
+            {% for item in published_experiences %}
+            <article class="exp-story-card">
+                <div>
+                    <div class="exp-story-stars" aria-label="{{ item.rating }} out of 5 stars" style="margin-bottom:10px;">
+                        {% for i in "12345" %}
+                        <i class="{% if forloop.counter <= item.rating %}fas{% else %}far{% endif %} fa-star"></i>
+                        {% endfor %}
+                    </div>
+                    <p class="exp-story-quote">“{{ item.experience }}”</p>
+                </div>
+                <div class="exp-story-meta">
+                    <div class="exp-story-author">
+                        <span class="exp-story-avatar">{{ item.initials }}</span>
+                        <div>
+                            <strong>{{ item.client_name }}</strong>
+                            <small>{{ item.company_or_role }}</small>
+                        </div>
+                    </div>
+                    {% if item.service_used %}
+                    <span class="feedback-course-badge" style="background:#fffbeb;border:1px solid #fde68a;color:#881337;padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:600;">{{ item.service_used }}</span>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -612,11 +612,60 @@ class StudentFeedbackAdmin(BaseAdmin):
     hide_selected.short_description = 'Hide selected student feedback'
 
 
+@admin.register(ClientExperience)
+class ClientExperienceAdmin(BaseAdmin):
+    list_display = (
+        'client_name',
+        'company_or_role',
+        'service_used',
+        'rating_stars',
+        'experience_short',
+        'is_published',
+        'created_at',
+        'delete_button',
+    )
+    list_editable = ('is_published',)
+    list_filter = ('is_published', 'rating', 'service_used', 'created_at')
+    search_fields = ('client_name', 'client_email', 'company_or_role', 'service_used', 'experience')
+    readonly_fields = ('created_at', 'ip_address')
+    actions = ['publish_on_website', 'remove_from_website']
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user.is_staff or request.user.is_superuser)
+
+    def rating_stars(self, obj):
+        return f"{'★' * obj.rating}{'☆' * (5 - obj.rating)} ({obj.rating}/5)"
+    rating_stars.short_description = 'Rating'
+
+    def experience_short(self, obj):
+        return obj.experience[:75] + '...' if len(obj.experience) > 75 else obj.experience
+    experience_short.short_description = 'Experience'
+
+    def delete_button(self, obj):
+        url = reverse('admin:main_clientexperience_delete', args=[obj.pk])
+        return format_html(
+            '<a href="{}" style="color:#dc2626;font-weight:600;text-decoration:none;">Delete</a>',
+            url,
+        )
+    delete_button.short_description = 'Action'
+
+    def publish_on_website(self, request, queryset):
+        updated = queryset.update(is_published=True)
+        self.message_user(request, f'{updated} client experience(s) published on website.')
+    publish_on_website.short_description = 'Place selected on website'
+
+    def remove_from_website(self, request, queryset):
+        updated = queryset.update(is_published=False)
+        self.message_user(request, f'{updated} client experience(s) removed from website.')
+    remove_from_website.short_description = 'Hide selected from website'
+
+
 custom_admin_site.register(ChatbotUnanswered, ChatbotUnansweredAdmin)
 custom_admin_site.register(SupportTicket, SupportTicketAdmin)
 custom_admin_site.register(CourseEnrollment, CourseEnrollmentAdmin)
 custom_admin_site.register(SyllabusDownload, SyllabusDownloadAdmin)
 custom_admin_site.register(StudentFeedback, StudentFeedbackAdmin)
+custom_admin_site.register(ClientExperience, ClientExperienceAdmin)
 custom_admin_site.register(WhatsAppMessage, WhatsAppMessageAdmin)
 custom_admin_site.register(WhatsAppConversation, WhatsAppConversationAdmin)
 custom_admin_site.register(WhatsAppAutoReplyRule, WhatsAppAutoReplyRuleAdmin)

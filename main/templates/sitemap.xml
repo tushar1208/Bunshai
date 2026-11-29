@@ -115,6 +115,12 @@
         <priority>0.7</priority>
     </url>
     <url>
+        <loc>{{ request.scheme|default:"https" }}://{{ request.get_host|default:"bunshaitechnohub.com" }}/share-experience/</loc>
+        <lastmod>{% now "Y-m-d" %}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>{{ request.scheme|default:"https" }}://{{ request.get_host|default:"bunshaitechnohub.com" }}/support/</loc>
         <lastmod>{% now "Y-m-d" %}</lastmod>
         <changefreq>weekly</changefreq>
