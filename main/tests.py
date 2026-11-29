@@ -866,7 +866,7 @@ class SiteMetricsAndUiRegressionTests(TestCase):
                 'verification_token': 'tok123456',
                 'site_name': 'BunShai TECHNOHUB',
                 'site_url': 'https://bunshai-technohub.onrender.com',
-                'support_email': 'team.bunshailogicloop@gmail.com',
+                'support_email': 'info@bunshaitechnohub.com',
             },
         )
         self.assertNotIn('https://bunshai.com/blog', conf_html)
@@ -1103,6 +1103,88 @@ class RenderDeploymentAndMobileMenuTests(TestCase):
 
         importlib.reload(asgi_mod)
         self.assertTrue(hasattr(asgi_mod, 'application'))
+
+    def test_brand_email_updated_and_blog_button_redirects_to_subscribe(self):
+        from django.conf import settings
+
+        self.assertEqual(settings.SITE_EMAIL, 'info@bunshaitechnohub.com')
+        for path in ('/', '/about/', '/contact/', '/privacy/', '/terms/', '/support/', '/subscribe/'):
+            resp = self.client.get(path)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'info@bunshaitechnohub.com')
+            self.assertNotContains(resp, 'team.bunshailogicloop@gmail.com')
+
+        blog_resp = self.client.get('/blog/')
+        self.assertEqual(blog_resp.status_code, 200)
+        self.assertContains(blog_resp, 'Subscribe Weekly Insights')
+        self.assertContains(blog_resp, 'href="/subscribe/"')
+        self.assertNotContains(blog_resp, '> Subscribe RSS Feed')
+        # RSS feed & autodiscovery remain operational
+        self.assertContains(blog_resp, 'application/rss+xml')
+        rss_resp = self.client.get('/blog/feed.xml')
+        self.assertEqual(rss_resp.status_code, 200)
+
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        GOOGLE_SHEET_ID='',
+    )
+    def test_five_second_popups_render_and_submit_to_backend(self):
+        home_resp = self.client.get('/')
+        self.assertEqual(home_resp.status_code, 200)
+        self.assertContains(home_resp, 'id="welcomePopupModal"')
+        self.assertContains(home_resp, 'id="welcomePopupForm"')
+        self.assertContains(home_resp, 'id="courseTimedModal"')
+        self.assertContains(home_resp, 'id="courseTimedForm"')
+
+        course_slug = COURSES[0]['slug']
+        detail_resp = self.client.get(f'/courses/{course_slug}/')
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, f'data-course-slug="{course_slug}"')
+
+        # Submit 5-second website welcome consultation popup to /proposal-request/
+        wp_resp = self.client.post(
+            '/proposal-request/',
+            {
+                'name': 'Priya Verma',
+                'email': 'priya.verma@example.com',
+                'phone': '+91 9876501234',
+                'service': 'Software Development',
+                'budget': '₹50,000 - ₹1,00,000',
+                'requirements': 'Need a responsive web portal with admin dashboard.',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(wp_resp.status_code, 200)
+        self.assertTrue(wp_resp.json()['success'])
+        self.assertTrue(ProposalRequest.objects.filter(email='priya.verma@example.com').exists())
+
+        # Submit 5-second course counseling popup to /courses/enroll/
+        ct_resp = self.client.post(
+            '/courses/enroll/',
+            {
+                'name': 'Rohan Gupta',
+                'email': 'rohan.gupta@example.com',
+                'phone': '+91 9811223344',
+                'course_slug': course_slug,
+                'course_title': COURSES[0]['title'],
+                'learning_mode': 'Live Online',
+                'experience_level': 'Working Professional',
+                'message': 'Looking for weekend demo session.',
+                'honeypot': '',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(ct_resp.status_code, 200)
+        self.assertTrue(ct_resp.json()['success'])
+        self.assertTrue(CourseEnrollment.objects.filter(email='rohan.gupta@example.com').exists())
+
+        static_root = Path(__file__).resolve().parent / 'static'
+        site_js = (static_root / 'js' / 'site.js').read_text(encoding='utf-8')
+        theme_css = (static_root / 'css' / 'theme.css').read_text(encoding='utf-8')
+        self.assertIn('5000', site_js)
+        self.assertIn("openModal('welcomePopupModal')", site_js)
+        self.assertIn("openModal('courseTimedModal')", site_js)
+        self.assertIn('border-radius: 999px', theme_css)
 
 
 

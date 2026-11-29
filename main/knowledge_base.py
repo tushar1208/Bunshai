@@ -13,7 +13,7 @@ from .courses_data import COURSE_CATEGORIES, COURSES
 
 # ------------------------------------------------------------------ helpers
 PHONE = getattr(settings, 'SITE_PHONE', '+91 8091401208')
-EMAIL = getattr(settings, 'SITE_EMAIL', 'team.bunshailogicloop@gmail.com')
+EMAIL = getattr(settings, 'SITE_EMAIL', 'info@bunshaitechnohub.com')
 HOURS = (f"{getattr(settings, 'BUSINESS_DAYS', 'Monday to Friday')}, "
          f"{getattr(settings, 'BUSINESS_HOURS_START', '9:00 AM')} - "
          f"{getattr(settings, 'BUSINESS_HOURS_END', '6:00 PM')} IST")

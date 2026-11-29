@@ -1,0 +1,83 @@
+<!-- 5-SECOND WEBSITE WELCOME CONSULTATION POPUP -->
+<div id="welcomePopupModal" class="modal bs-timed-modal" role="dialog" aria-modal="true" aria-labelledby="welcomePopupTitle">
+    <div class="popup-overlay"></div>
+    <div class="modal-content bs-modal-split">
+        <div class="bs-modal-hero">
+            <span class="bs-badge-pill"><i class="fas fa-sparkles"></i> Free Strategy Session</span>
+            <h3 id="welcomePopupTitle">Launch Faster with BunShai TECHNOHUB</h3>
+            <p>Get a tailored architecture, digital growth, or AI automation roadmap from our senior engineering leads.</p>
+            <ul class="bs-trust-list">
+                <li><i class="fas fa-check-circle"></i> Free 1:1 technical consultation</li>
+                <li><i class="fas fa-check-circle"></i> Clear timeline &amp; transparent estimate</li>
+                <li><i class="fas fa-check-circle"></i> Response within 24 hours</li>
+            </ul>
+            <div class="bs-hero-contact-chip">
+                <i class="fas fa-envelope"></i> info@bunshaitechnohub.com
+            </div>
+        </div>
+
+        <div class="bs-modal-body">
+            <button type="button" class="bs-close-btn modal-close" aria-label="Close consultation popup">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="bs-modal-head">
+                <span class="bs-eyebrow">Quick Project Inquiry</span>
+                <h2>Book Your Free Consultation</h2>
+            </div>
+
+            <form id="welcomePopupForm" method="POST" action="{% url 'proposal_request' %}" class="bs-elegant-form">
+                {% csrf_token %}
+                <div class="bs-form-grid">
+                    <div class="form-group">
+                        <label for="wpName">Full Name *</label>
+                        <input id="wpName" type="text" name="name" placeholder="Your full name" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="wpPhone">Phone / WhatsApp *</label>
+                        <input id="wpPhone" type="tel" name="phone" placeholder="+91 9876543210" required class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="wpEmail">Work / Personal Email *</label>
+                    <input id="wpEmail" type="email" name="email" placeholder="you@company.com" required class="form-input">
+                </div>
+
+                <div class="bs-form-grid">
+                    <div class="form-group">
+                        <label for="wpService">Service Needed *</label>
+                        <select id="wpService" name="service" required class="form-input">
+                            <option value="">Select service</option>
+                            <option value="IT Consulting">IT Consulting</option>
+                            <option value="Software Development">Software Development</option>
+                            <option value="Digital Marketing">Digital Marketing &amp; SEO</option>
+                            <option value="Cloud Solutions">Cloud Solutions</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                            <option value="Data & Analytics">Data &amp; Analytics</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wpBudget">Estimated Budget *</label>
+                        <select id="wpBudget" name="budget" required class="form-input">
+                            <option value="">Select budget</option>
+                            <option value="Less than ₹50,000">Less than ₹50,000</option>
+                            <option value="₹50,000 - ₹1,00,000">₹50,000 - ₹1,00,000</option>
+                            <option value="Above ₹1,00,000">Above ₹1,00,000</option>
+                            <option value="Not sure yet - Advise me">Not sure yet - Advise me</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="wpReq">Project Goal *</label>
+                    <textarea id="wpReq" name="requirements" rows="2" placeholder="Briefly tell us what you want to build or scale..." required class="form-input"></textarea>
+                </div>
+
+                <button type="submit" class="bs-submit-btn">
+                    <span>Book Free Consultation</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

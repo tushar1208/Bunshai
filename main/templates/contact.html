@@ -20,7 +20,7 @@
                     <i class="fas fa-envelope"></i>
                     <div>
                         <h3>Email</h3>
-                        <p><a href="mailto:team.bunshailogicloop@gmail.com">team.bunshailogicloop@gmail.com</a></p>
+                        <p><a href="mailto:info@bunshaitechnohub.com">info@bunshaitechnohub.com</a></p>
                         <p class="contact-note">Response time: Within 24 hours</p>
                     </div>
                 </div>
@@ -418,6 +418,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Show success message from server
                 showAlert('success', data.message);
             } else {
+                if (data.message) {
+                    showAlert('error', data.message);
+                }
                 // Show errors
                 if (data.errors) {
                     Object.keys(data.errors).forEach(field => {

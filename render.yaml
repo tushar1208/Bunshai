@@ -46,9 +46,9 @@ services:
       - key: EMAIL_USE_TLS
         value: "True"
       - key: EMAIL_HOST_USER
-        value: "team.bunshailogicloop@gmail.com"
+        value: "info@bunshaitechnohub.com"
       - key: DEFAULT_FROM_EMAIL
-        value: "team.bunshailogicloop@gmail.com"
+        value: "info@bunshaitechnohub.com"
       - key: EMAIL_HOST_PASSWORD
         sync: false
       - key: GOOGLE_SHEET_ID

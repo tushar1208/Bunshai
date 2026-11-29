@@ -204,7 +204,7 @@ if not DEBUG:
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = _env_bool('EMAIL_USE_TLS', True)
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'team.bunshailogicloop@gmail.com')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'info@bunshaitechnohub.com')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 _has_real_smtp = bool(EMAIL_HOST_PASSWORD) and 'your-app-password' not in EMAIL_HOST_PASSWORD
 # Without real SMTP credentials, emails are printed to the console instead of failing.
@@ -236,7 +236,7 @@ _default_site_url = (
 SITE_URL = os.getenv('SITE_URL', '').strip().rstrip('/') or _default_site_url
 
 # Contact Information
-SITE_EMAIL = "team.bunshailogicloop@gmail.com"
+SITE_EMAIL = "info@bunshaitechnohub.com"
 SITE_PHONE = "+91 8091401208"
 SITE_ADDRESS = "Global / Remote-first Company"
 SITE_COUNTRY = "India"

@@ -104,7 +104,7 @@ class _PDFBuilder:
         for i in range(total):
             footer = (
                 f'BT /F1 8 Tf 0.45 0.50 0.58 rg {self.LEFT} 28 Td '
-                f'(BunShai TECHNOHUB  |  team.bunshailogicloop@gmail.com  |  +91 8091401208) Tj ET\n'
+                f'(BunShai TECHNOHUB  |  info@bunshaitechnohub.com  |  +91 8091401208) Tj ET\n'
                 f'BT /F1 8 Tf 0.45 0.50 0.58 rg 495 28 Td (Page {i + 1} of {total}) Tj ET'
             )
             self.pages[i] = self.pages[i] + '\n' + footer
@@ -192,7 +192,7 @@ def generate_course_syllabus_pdf(course):
 
     pdf.section('Admissions & Academic Counseling')
     pdf.paragraph('Website: https://bunshaitechnohub.com/courses/')
-    pdf.paragraph('Email: team.bunshailogicloop@gmail.com   |   Phone / WhatsApp: +91 8091401208')
+    pdf.paragraph('Email: info@bunshaitechnohub.com   |   Phone / WhatsApp: +91 8091401208')
 
     return pdf.build()
 
@@ -216,7 +216,7 @@ def generate_legal_pdf(title, subtitle, sections):
 def generate_privacy_policy_pdf():
     return generate_legal_pdf(
         'BunShai TECHNOHUB - Privacy Policy',
-        'Effective Date: December 15, 2024  |  Updated: 2026  |  team.bunshailogicloop@gmail.com',
+        'Effective Date: December 15, 2024  |  Updated: 2026  |  info@bunshaitechnohub.com',
         [
             ('1. Introduction', [
                 'BunShai TECHNOHUB respects your privacy and is committed to protecting your personal data across our website, IT consulting services, mentorship courses, and support center.',
@@ -235,7 +235,7 @@ def generate_privacy_policy_pdf():
                 'We apply CSRF protection, rate limiting, input validation, and encrypted transport in production. Contact and inquiry records are retained only as long as necessary to fulfill your request or legal obligations.',
             ]),
             ('5. Your Rights & Contact', [
-                'You may request access, correction, or deletion of your personal data at any time by contacting our Privacy Team at team.bunshailogicloop@gmail.com or +91 8091401208.',
+                'You may request access, correction, or deletion of your personal data at any time by contacting our Privacy Team at info@bunshaitechnohub.com or +91 8091401208.',
             ]),
         ],
     )
@@ -261,7 +261,7 @@ def generate_terms_pdf():
                 'All website content, course curricula, code samples, and brand assets remain the intellectual property of BunShai TECHNOHUB unless explicitly transferred in a signed client contract.',
             ]),
             ('5. Governing Law & Contact', [
-                'These Terms are governed by the laws of India, with jurisdiction in Himachal Pradesh, India. Contact legal inquiries to team.bunshailogicloop@gmail.com or +91 8091401208.',
+                'These Terms are governed by the laws of India, with jurisdiction in Himachal Pradesh, India. Contact legal inquiries to info@bunshaitechnohub.com or +91 8091401208.',
             ]),
         ],
     )

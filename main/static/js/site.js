@@ -41,6 +41,9 @@
     };
 
     // ---------- modals / popups ----------
+    function anyModalOpen() {
+        return Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
+    }
     function openModal(id) {
         const modal = document.getElementById(id);
         if (!modal) return;
@@ -53,6 +56,12 @@
         if (!modal) return;
         modal.style.display = 'none';
         document.body.style.overflow = 'auto';
+        if (modal.id === 'welcomePopupModal') {
+            try { sessionStorage.setItem('bunshai_welcome_popup_seen', '1'); } catch (e) {}
+        }
+        if (modal.id === 'courseTimedModal') {
+            try { sessionStorage.setItem('bunshai_course_popup_seen', '1'); } catch (e) {}
+        }
     }
     window.openModal = openModal;
     window.closeModal = closeModal;
@@ -114,6 +123,13 @@
     // ---------- AJAX form handling ----------
     const FORMS = {
         proposalForm: { url: '/proposal-request/', ok: () => window.closeProposalPopup() },
+        welcomePopupForm: {
+            url: '/proposal-request/',
+            ok: () => {
+                try { sessionStorage.setItem('bunshai_welcome_popup_seen', '1'); } catch (e) {}
+                closeModal(document.getElementById('welcomePopupModal'));
+            },
+        },
         'footer-subscribe-form': { url: '/subscribe/submit/', email: true },
         'newsletter-form': { url: '/subscribe/submit/', email: true },
         heroSubscribeForm: { url: '/subscribe/submit/', email: true },
@@ -124,6 +140,13 @@
         serviceInquiryForm: { url: '/service-inquiry/', ok: () => window.hideServiceInquiryPopup() },
         courseEnrollForm: { url: '/courses/enroll/' },
         courseEnrollModalForm: { url: '/courses/enroll/', ok: () => window.hideCourseEnrollPopup() },
+        courseTimedForm: {
+            url: '/courses/enroll/',
+            ok: () => {
+                try { sessionStorage.setItem('bunshai_course_popup_seen', '1'); } catch (e) {}
+                closeModal(document.getElementById('courseTimedModal'));
+            },
+        },
         syllabusDownloadForm: {
             url: '/courses/syllabus-request/',
             ok: (data) => {
@@ -293,6 +316,54 @@
 
         const year = document.getElementById('currentYear');
         if (year) year.textContent = new Date().getFullYear();
+
+        // Sync timed course popup dropdown & pre-select current course on course detail pages
+        const courseTimedSelect = document.getElementById('courseTimedSelect');
+        const courseTimedTitleInput = document.getElementById('courseTimedTitleInput');
+        const courseTimedSubtitle = document.getElementById('courseTimedSubtitle');
+        function syncTimedCourseTitle() {
+            if (!courseTimedSelect || !courseTimedTitleInput) return;
+            const opt = courseTimedSelect.options[courseTimedSelect.selectedIndex];
+            if (opt) courseTimedTitleInput.value = opt.dataset.title || opt.textContent.trim();
+        }
+        if (courseTimedSelect) {
+            const heroWithCourse = document.querySelector('.course-detail-hero[data-course-slug]');
+            if (heroWithCourse && heroWithCourse.dataset.courseSlug) {
+                courseTimedSelect.value = heroWithCourse.dataset.courseSlug;
+                if (courseTimedSubtitle && heroWithCourse.dataset.courseTitle) {
+                    courseTimedSubtitle.textContent =
+                        'Interested in ' + heroWithCourse.dataset.courseTitle + '? Book a free 1:1 mentor demo & syllabus walkthrough.';
+                }
+            }
+            syncTimedCourseTitle();
+            courseTimedSelect.addEventListener('change', syncTimedCourseTitle);
+        }
+
+        // 5-second timed popups (course counseling popup on /courses/*, welcome consultation popup elsewhere)
+        const path = window.location.pathname || '/';
+        const isCoursesPage = path === '/courses' || path.startsWith('/courses/');
+        const isInternalAdmin = path.startsWith('/admin') || path.startsWith('/whatsapp');
+
+        if (!isInternalAdmin) {
+            setTimeout(function () {
+                if (anyModalOpen()) return;
+                if (isCoursesPage) {
+                    let seenCourse = false;
+                    try { seenCourse = sessionStorage.getItem('bunshai_course_popup_seen') === '1'; } catch (e) {}
+                    if (!seenCourse && document.getElementById('courseTimedModal')) {
+                        try { sessionStorage.setItem('bunshai_course_popup_seen', '1'); } catch (e) {}
+                        openModal('courseTimedModal');
+                    }
+                } else {
+                    let seenWelcome = false;
+                    try { seenWelcome = sessionStorage.getItem('bunshai_welcome_popup_seen') === '1'; } catch (e) {}
+                    if (!seenWelcome && document.getElementById('welcomePopupModal')) {
+                        try { sessionStorage.setItem('bunshai_welcome_popup_seen', '1'); } catch (e) {}
+                        openModal('welcomePopupModal');
+                    }
+                }
+            }, 5000);
+        }
     });
 })();
 

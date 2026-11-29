@@ -1,0 +1,82 @@
+<!-- 5-SECOND COURSE PAGE DEMO & COUNSELING POPUP -->
+<div id="courseTimedModal" class="modal bs-timed-modal" role="dialog" aria-modal="true" aria-labelledby="courseTimedTitle">
+    <div class="popup-overlay"></div>
+    <div class="modal-content bs-modal-card">
+        <div class="bs-card-banner">
+            <div>
+                <span class="bs-badge-pill"><i class="fas fa-fire"></i> Limited Cohort Seats · Max 25 Learners</span>
+                <h2 id="courseTimedTitle">Book Your Free Live Demo &amp; Career Roadmap</h2>
+                <p id="courseTimedSubtitle">Speak with a senior practitioner mentor about syllabus, live projects, and batch timings.</p>
+            </div>
+            <button type="button" class="bs-close-btn bs-close-light modal-close" aria-label="Close course popup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="bs-card-body">
+            <form id="courseTimedForm" method="POST" action="{% url 'course_enroll' %}" class="bs-elegant-form">
+                {% csrf_token %}
+                <input type="hidden" name="honeypot" value="">
+                <input type="hidden" id="courseTimedTitleInput" name="course_title" value="Data Analytics Mentorship Program with GenAI">
+
+                <div class="bs-form-grid">
+                    <div class="form-group">
+                        <label for="ctName">Full Name *</label>
+                        <input id="ctName" type="text" name="name" placeholder="Your full name" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="ctPhone">Phone / WhatsApp *</label>
+                        <input id="ctPhone" type="tel" name="phone" placeholder="+91 9876543210" required class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ctEmail">Email Address *</label>
+                    <input id="ctEmail" type="email" name="email" placeholder="you@example.com" required class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="courseTimedSelect">Select Mentorship Program *</label>
+                    <select id="courseTimedSelect" name="course_slug" required class="form-input">
+                        {% for group in nav_course_groups %}
+                        <optgroup label="{{ group.name }}">
+                            {% for c in group.courses %}
+                            <option value="{{ c.slug }}" data-title="{{ c.title }}">{{ c.title }} ({{ c.duration }})</option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="bs-form-grid">
+                    <div class="form-group">
+                        <label for="ctMode">Learning Mode *</label>
+                        <select id="ctMode" name="learning_mode" required class="form-input">
+                            <option value="Live Online">Live Online Cohort</option>
+                            <option value="Hybrid Mentorship">Hybrid Mentorship</option>
+                            <option value="Weekend Batch">Weekend Working-Pro Batch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ctExp">Current Background</label>
+                        <select id="ctExp" name="experience_level" class="form-input">
+                            <option value="Student / Fresher">Student / Fresher</option>
+                            <option value="Working Professional">Working Professional</option>
+                            <option value="Career Switcher">Career Switcher</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ctMsg">Career Goal / Questions (Optional)</label>
+                    <textarea id="ctMsg" name="message" rows="2" placeholder="Preferred batch timing or questions for the mentor..." class="form-input"></textarea>
+                </div>
+
+                <button type="submit" class="bs-submit-btn">
+                    <span>Claim Free Live Demo &amp; Counseling</span>
+                    <i class="fas fa-graduation-cap"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

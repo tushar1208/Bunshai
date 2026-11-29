@@ -148,33 +148,33 @@ svg {
         text-align: center;
     }
 
-    .popup-container {
+    .popup-container,
+    .bs-modal-split {
         flex-direction: column;
         width: min(94vw, 680px);
-        max-height: 90vh;
+        max-height: 92dvh;
     }
 
     .popup-left,
-    .popup-right {
+    .bs-modal-hero,
+    .popup-right,
+    .bs-modal-body {
         width: 100%;
     }
 
-    .popup-left {
-        padding: 24px 20px;
+    .popup-left,
+    .bs-modal-hero {
+        padding: 22px 20px;
     }
 
-    .popup-right {
-        padding: 24px 20px;
+    .popup-right,
+    .bs-modal-body {
+        padding: 22px 20px;
     }
 
-    .proposal-form .dropdown {
-        flex-direction: column;
-        gap: 0;
-    }
-
-    .proposal-form .dropdown select {
-        width: 100% !important;
-        margin: 0 !important;
+    .featured-spotlight,
+    .article-layout-grid {
+        grid-template-columns: 1fr;
     }
 
     .video-content h1 {
@@ -219,6 +219,16 @@ svg {
     .course-hero-cta-row {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .weekly-digest-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .weekly-rss-link {
+        width: 100%;
+        justify-content: center;
     }
 
     .hero-buttons .cta-btn,

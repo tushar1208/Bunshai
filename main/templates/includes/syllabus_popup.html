@@ -1,46 +1,52 @@
 <!-- templates/includes/syllabus_popup.html -->
-<div class="modal" id="syllabusModal">
-    <div class="modal-content syllabus-modal-box">
-        <div class="modal-header syllabus-modal-header">
+<div class="modal bs-timed-modal" id="syllabusModal" role="dialog" aria-modal="true">
+    <div class="popup-overlay"></div>
+    <div class="modal-content bs-modal-card">
+        <div class="bs-card-banner">
             <div>
-                <h2>Download Detailed Syllabus (PDF)</h2>
-                <p id="syllabusModalCourseTitle" class="syllabus-modal-subtitle">Mentorship Program Syllabus</p>
+                <span class="bs-badge-pill"><i class="fas fa-file-pdf"></i> Instant PDF Syllabus</span>
+                <h2>Download Detailed Syllabus</h2>
+                <p id="syllabusModalCourseTitle" style="color:#fde68a;font-weight:600;">Mentorship Program Syllabus</p>
             </div>
-            <button type="button" class="modal-close" aria-label="Close"><i class="fas fa-times"></i></button>
+            <button type="button" class="bs-close-btn bs-close-light modal-close" aria-label="Close"><i class="fas fa-times"></i></button>
         </div>
-        <div class="modal-body" style="padding:0;text-align:left;">
-            <p class="syllabus-modal-desc">
-                Enter your details below to unlock the complete module-by-module syllabus PDF, capstone project details, and tool stack.
+        <div class="bs-card-body">
+            <p class="syllabus-modal-desc" style="margin-top:0;">
+                Enter your details below to unlock the complete module-by-module syllabus PDF, capstone projects, and tool stack.
             </p>
-            <form id="syllabusDownloadForm" method="POST" action="{% url 'syllabus_request' %}">
+            <form id="syllabusDownloadForm" method="POST" action="{% url 'syllabus_request' %}" class="bs-elegant-form">
                 {% csrf_token %}
                 <input type="hidden" name="course_slug" value="digital-marketing-mentorship">
                 <input type="hidden" name="course_title" value="Digital Marketing Mentorship Program with AI">
                 <div style="display:none;"><input type="text" name="honeypot" tabindex="-1" autocomplete="off"></div>
 
-                <div class="form-group">
-                    <label for="sylName">Full Name *</label>
-                    <input type="text" id="sylName" name="name" placeholder="Your full name" required class="form-input" style="padding-left:14px;">
+                <div class="bs-form-grid">
+                    <div class="form-group">
+                        <label for="sylName">Full Name *</label>
+                        <input type="text" id="sylName" name="name" placeholder="Your full name" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="sylPhone">Phone / WhatsApp *</label>
+                        <input type="tel" id="sylPhone" name="phone" placeholder="+91 9876543210" required class="form-input">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="sylEmail">Email Address *</label>
-                    <input type="email" id="sylEmail" name="email" placeholder="you@example.com" required class="form-input" style="padding-left:14px;">
-                </div>
-                <div class="form-group">
-                    <label for="sylPhone">Phone / WhatsApp Number *</label>
-                    <input type="tel" id="sylPhone" name="phone" placeholder="+91 9876543210" required class="form-input" style="padding-left:14px;">
-                </div>
-                <div class="form-group">
-                    <label for="sylBg">Current Background</label>
-                    <select id="sylBg" name="background" class="form-input" style="padding-left:14px;">
-                        <option value="Student / Fresher">Student / Fresher</option>
-                        <option value="Working Professional">Working Professional</option>
-                        <option value="Career Switcher">Career Switcher</option>
-                        <option value="Business Owner / Freelancer">Business Owner / Freelancer</option>
-                    </select>
+                <div class="bs-form-grid">
+                    <div class="form-group">
+                        <label for="sylEmail">Email Address *</label>
+                        <input type="email" id="sylEmail" name="email" placeholder="you@example.com" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="sylBg">Current Background</label>
+                        <select id="sylBg" name="background" class="form-input">
+                            <option value="Student / Fresher">Student / Fresher</option>
+                            <option value="Working Professional">Working Professional</option>
+                            <option value="Career Switcher">Career Switcher</option>
+                            <option value="Business Owner / Freelancer">Business Owner / Freelancer</option>
+                        </select>
+                    </div>
                 </div>
 
-                <button type="submit" class="submit-btn" style="width:100%;justify-content:center;margin-top:8px;">
+                <button type="submit" class="bs-submit-btn">
                     <span>Unlock &amp; Download Syllabus PDF</span> <i class="fas fa-file-pdf"></i>
                 </button>
             </form>

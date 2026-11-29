@@ -40,13 +40,13 @@ Open your Web Service -> **Environment** and verify/add:
 | `CUSTOM_DOMAIN` | `bunshaitechnohub.com` |
 | `ENFORCE_CUSTOM_DOMAIN` | `False` (switch to `True` after DNS & SSL verify) |
 | `DJANGO_SUPERUSER_USERNAME` | `admin` (no quotes/spaces) |
-| `DJANGO_SUPERUSER_EMAIL` | `team.bunshailogicloop@gmail.com` |
+| `DJANGO_SUPERUSER_EMAIL` | `info@bunshaitechnohub.com` |
 | `DJANGO_SUPERUSER_PASSWORD` | Your strong admin password (change from any screenshot value) |
 | `EMAIL_HOST` | `smtp.gmail.com` |
 | `EMAIL_PORT` | `587` |
 | `EMAIL_USE_TLS` | `True` |
-| `EMAIL_HOST_USER` | `team.bunshailogicloop@gmail.com` |
-| `DEFAULT_FROM_EMAIL` | `team.bunshailogicloop@gmail.com` |
+| `EMAIL_HOST_USER` | `info@bunshaitechnohub.com` |
+| `DEFAULT_FROM_EMAIL` | `info@bunshaitechnohub.com` |
 | `EMAIL_HOST_PASSWORD` | Your 16-char Gmail App Password |
 
 Optional integrations:

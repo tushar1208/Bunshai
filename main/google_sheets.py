@@ -3,7 +3,7 @@
 The database is always the primary store. Every lead is also appended to a
 structured CSV file under media/exports/ and, when Google credentials are
 configured, synced asynchronously to the target Google Sheet worksheet
-(shared with team.bunshailogicloop@gmail.com).
+(shared with info@bunshaitechnohub.com).
 
 Credentials: either a service-account JSON file at ``GOOGLE_SHEETS_CREDENTIALS``
 or the JSON content in the ``GOOGLE_SHEETS_JSON`` environment variable.
@@ -55,7 +55,7 @@ SHEET_SPEC = {
 HEADERS = ['Timestamp', 'Name', 'Email', 'Phone', 'Data']
 SHEET_HEADERS = {name: ['Timestamp'] + [h for h, _ in cols] for name, cols in SHEET_SPEC.items()}
 
-OWNER_EMAIL = getattr(settings, 'SITE_EMAIL', 'team.bunshailogicloop@gmail.com')
+OWNER_EMAIL = getattr(settings, 'SITE_EMAIL', 'info@bunshaitechnohub.com')
 
 _csv_lock = threading.Lock()
 
