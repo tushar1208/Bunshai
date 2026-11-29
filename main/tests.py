@@ -405,9 +405,17 @@ class BunshaiSiteTestCase(TestCase):
         self.assertIn('4+', team['response'])
         self.assertFalse(team['fallback'])
         md = ask('what is the education of the managing director', sid)
+        self.assertIn('Er. Tushar Devkaran', md['response'])
         self.assertIn('MBA', md['response'])
         self.assertIn('B.Tech', md['response'])
+        self.assertNotIn('Computer Science', md['response'])
         self.assertIn('2025', ask('what is your story', sid)['response'])
+
+        for md_path in ('/md-profile/', '/about/', '/team/'):
+            page = self.client.get(md_path)
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, 'Er. Tushar Devkaran')
+            self.assertNotContains(page, 'Computer Science')
 
         # Unanswerable question -> redirect to the contact form + stored in DB
         miss = ask('who won the football world cup in 2018?', sid, user_info={'email': 'lead@example.com'})

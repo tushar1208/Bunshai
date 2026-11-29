@@ -73,9 +73,9 @@ STATIC_ENTRIES = [
     _entry(
         'team', 'Leadership team',
         ['team', 'our team', 'leadership', 'leaders', 'directors', 'management', 'staff', 'who works', 'people',
-         'experience of team', 'team members', 'who leads', 'who runs'],
+         'experience of team', 'team members', 'who leads', 'who runs', 'tushar', 'devkaran'],
         "Our leadership team:\n"
-        "• Managing Director - 4+ years of experience (MBA & B.Tech), leads vision, strategy and partnerships.\n"
+        "• Er. Tushar Devkaran (Managing Director) - 4+ years of experience (MBA & B.Tech), leads vision, strategy and partnerships.\n"
         "• Technical Director - 3+ years of experience, owns architecture, cloud and security standards.\n"
         "• Creative Director - 4+ years of experience, leads brand, UI/UX and digital creative.\n"
         "• Development Team Head - 3+ years of experience, leads our engineers and delivery quality.\n\n"
@@ -85,9 +85,10 @@ STATIC_ENTRIES = [
     _entry(
         'md', 'Managing Director',
         ['managing director', 'md', 'founder', 'ceo', 'owner', 'md profile', 'director profile', 'who is the md',
+         'tushar', 'devkaran', 'tushar devkaran', 'er. tushar devkaran',
          'education of md', 'md education', 'md experience', 'mba', 'btech', 'b.tech', 'keynote', 'speaker',
          'certifications', 'day in the life', 'daily routine'],
-        "Our Managing Director has 4+ years of professional experience and holds two degrees - an MBA and a "
+        "Our Managing Director, Er. Tushar Devkaran, has 4+ years of professional experience and holds two degrees - an MBA and a "
         "B.Tech - along with several professional certifications (cloud, project management and agile). "
         "He has been a Keynote Speaker at an International Conference and is hands-on in strategy, client "
         "relationships and mentoring.\n\nThe MD profile page also has a realistic 'A Day in the Life' timeline.",

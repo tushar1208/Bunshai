@@ -29,8 +29,12 @@
 
 .md-photo img {
     width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: center top;
     border-radius: var(--border-radius-lg);
     box-shadow: var(--shadow-lg);
+    display: block;
 }
 
 .photo-badge {
