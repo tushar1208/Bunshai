@@ -5,7 +5,7 @@ from django.contrib import admin
 from django.contrib.auth.models import Group
 from django.http import HttpResponse
 from django.shortcuts import render
-from django.urls import path
+from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.html import format_html
 from .models import *
@@ -565,10 +565,58 @@ class BlogPostAdmin(BaseAdmin):
     readonly_fields = ('views_count', 'created_at', 'updated_at')
 
 
+@admin.register(StudentFeedback)
+class StudentFeedbackAdmin(BaseAdmin):
+    list_display = (
+        'student_name',
+        'course_title',
+        'rating_stars',
+        'feedback_short',
+        'is_approved',
+        'created_at',
+        'delete_button',
+    )
+    list_editable = ('is_approved',)
+    list_filter = ('rating', 'is_approved', 'course_title', 'created_at')
+    search_fields = ('student_name', 'student_email', 'student_role', 'course_title', 'feedback')
+    readonly_fields = ('created_at', 'ip_address')
+    actions = ['approve_selected', 'hide_selected']
+
+    def has_delete_permission(self, request, obj=None):
+        return bool(request.user.is_staff or request.user.is_superuser)
+
+    def rating_stars(self, obj):
+        return f"{'★' * obj.rating}{'☆' * (5 - obj.rating)} ({obj.rating}/5)"
+    rating_stars.short_description = 'Rating'
+
+    def feedback_short(self, obj):
+        return obj.feedback[:75] + '...' if len(obj.feedback) > 75 else obj.feedback
+    feedback_short.short_description = 'Feedback'
+
+    def delete_button(self, obj):
+        url = reverse('admin:main_studentfeedback_delete', args=[obj.pk])
+        return format_html(
+            '<a href="{}" style="color:#dc2626;font-weight:600;text-decoration:none;">Delete</a>',
+            url,
+        )
+    delete_button.short_description = 'Action'
+
+    def approve_selected(self, request, queryset):
+        updated = queryset.update(is_approved=True)
+        self.message_user(request, f'{updated} feedback item(s) approved.')
+    approve_selected.short_description = 'Approve selected student feedback'
+
+    def hide_selected(self, request, queryset):
+        updated = queryset.update(is_approved=False)
+        self.message_user(request, f'{updated} feedback item(s) hidden.')
+    hide_selected.short_description = 'Hide selected student feedback'
+
+
 custom_admin_site.register(ChatbotUnanswered, ChatbotUnansweredAdmin)
 custom_admin_site.register(SupportTicket, SupportTicketAdmin)
 custom_admin_site.register(CourseEnrollment, CourseEnrollmentAdmin)
 custom_admin_site.register(SyllabusDownload, SyllabusDownloadAdmin)
+custom_admin_site.register(StudentFeedback, StudentFeedbackAdmin)
 custom_admin_site.register(WhatsAppMessage, WhatsAppMessageAdmin)
 custom_admin_site.register(WhatsAppConversation, WhatsAppConversationAdmin)
 custom_admin_site.register(WhatsAppAutoReplyRule, WhatsAppAutoReplyRuleAdmin)

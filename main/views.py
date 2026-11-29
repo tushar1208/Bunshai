@@ -12,7 +12,7 @@ from django.contrib import messages
 from django.core.files.storage import default_storage
 from django.core.mail import send_mail
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
-from django.db.models import F
+from django.db.models import Avg, F
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -24,12 +24,13 @@ from .blog_engine import ensure_blog_seeded, get_week_context, get_weekly_blog_f
 from .courses_data import COURSE_CATEGORIES, COURSES, COURSES_BY_SLUG
 from .forms import (
     CareerApplicationForm, ContactForm, CourseEnrollmentForm, ProposalRequestForm,
-    ServiceInquiryForm, SubscribeForm, SupportTicketForm, SyllabusDownloadForm,
+    ServiceInquiryForm, StudentFeedbackForm, SubscribeForm, SupportTicketForm,
+    SyllabusDownloadForm,
 )
 from .google_sheets import save_to_google_sheet
 from .models import (
     BlogPost, ChatbotMessage, ChatbotSession, ChatbotUnanswered, ContactMessage, PageView,
-    Subscriber, SupportTicket, SyllabusDownload,
+    StudentFeedback, Subscriber, SupportTicket, SyllabusDownload,
 )
 from .syllabus_pdf import (
     generate_course_syllabus_pdf, generate_privacy_policy_pdf, generate_terms_pdf,
@@ -528,6 +529,26 @@ def service_inquiry(request):
     return respond(request, True, 'Thank you for your inquiry! We will contact you soon.', 'services')
 
 
+def _feedback_context(course_slug=None):
+    base_qs = StudentFeedback.objects.filter(is_approved=True)
+    if course_slug:
+        course_qs = base_qs.filter(course_slug=course_slug)
+        display_qs = course_qs if course_qs.exists() else base_qs
+        feedbacks = list(display_qs[:9])
+        stats_qs = course_qs if course_qs.exists() else base_qs
+    else:
+        feedbacks = list(base_qs[:12])
+        stats_qs = base_qs
+
+    agg = stats_qs.aggregate(avg=Avg('rating'))
+    avg_rating = round(agg['avg'], 1) if agg['avg'] else 5.0
+    return {
+        'student_feedbacks': feedbacks,
+        'feedback_count': stats_qs.count(),
+        'feedback_avg': f"{avg_rating:.1f}",
+    }
+
+
 @ensure_csrf_cookie
 def courses(request):
     log_page_view(request)
@@ -535,11 +556,13 @@ def courses(request):
     valid_slugs = {c['slug'] for c in COURSE_CATEGORIES}
     if active_category != 'all' and active_category not in valid_slugs:
         active_category = 'all'
-    return render(request, 'courses.html', {
+    ctx = {
         'categories': COURSE_CATEGORIES,
         'courses': COURSES,
         'active_category': active_category,
-    })
+    }
+    ctx.update(_feedback_context())
+    return render(request, 'courses.html', ctx)
 
 
 @ensure_csrf_cookie
@@ -554,10 +577,55 @@ def course_detail(request, course_slug):
     if len(related_courses) < 3:
         extra = [c for c in COURSES if c['slug'] != course_slug and c not in related_courses]
         related_courses.extend(extra[:3 - len(related_courses)])
-    return render(request, 'course_detail.html', {
+    ctx = {
         'course': course,
         'related_courses': related_courses[:3],
+    }
+    ctx.update(_feedback_context(course_slug=course_slug))
+    return render(request, 'course_detail.html', ctx)
+
+
+@require_POST
+def course_feedback_submit(request):
+    if rate_limited(request, 'course_feedback', limit=8):
+        return respond(request, False, 'Too many feedback submissions. Please try again shortly.',
+                       'courses', status=429)
+    form = StudentFeedbackForm(request.POST)
+    if not form.is_valid():
+        return respond(request, False, 'Please fill in all required feedback fields properly.',
+                       'courses', errors=form_errors(form))
+    obj = form.save(commit=False)
+    matched = COURSES_BY_SLUG.get(obj.course_slug)
+    obj.course_title = matched['title'] if matched else 'General Mentorship Experience'
+    obj.ip_address, _ = get_client_info(request)
+    obj.save()
+
+    notify('Student Feedback', 'student_feedback', {
+        'student_name': obj.student_name,
+        'student_email': obj.student_email,
+        'student_role': obj.student_role,
+        'course_title': obj.course_title,
+        'rating': obj.rating,
+        'feedback': obj.feedback,
     })
+
+    return respond(
+        request,
+        True,
+        'Thank you for sharing your review! Your feedback is now displayed in the Courses section.',
+        'courses',
+        feedback_item={
+            'id': str(obj.id),
+            'student_name': obj.student_name,
+            'student_role': obj.student_role,
+            'course_slug': obj.course_slug,
+            'course_title': obj.course_title,
+            'rating': obj.rating,
+            'feedback': obj.feedback,
+            'initials': obj.initials,
+            'created_at_display': timezone.localtime(obj.created_at).strftime('%b %d, %Y'),
+        },
+    )
 
 
 @require_POST

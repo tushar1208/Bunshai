@@ -529,3 +529,37 @@ class BlogPost(models.Model):
         return self.meta_description or self.excerpt
 
 
+class StudentFeedback(models.Model):
+    """Student review & rating submitted on Courses pages, deletable/moderated in Admin."""
+
+    RATING_CHOICES = [(i, f"{i} Star{'s' if i > 1 else ''}") for i in range(1, 6)]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student_name = models.CharField(max_length=100)
+    student_email = models.EmailField(validators=[EmailValidator()])
+    student_role = models.CharField(max_length=120, blank=True, default='')
+    course_slug = models.CharField(max_length=100, db_index=True)
+    course_title = models.CharField(max_length=200)
+    rating = models.PositiveSmallIntegerField(default=5, choices=RATING_CHOICES)
+    feedback = models.TextField(max_length=1500)
+    is_approved = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Student Feedback'
+        verbose_name_plural = 'Student Feedbacks'
+
+    def __str__(self):
+        return f"{self.student_name} ({self.rating}★) - {self.course_title}"
+
+    @property
+    def initials(self):
+        parts = [p[0].upper() for p in self.student_name.split() if p]
+        if not parts:
+            return 'ST'
+        return ''.join(parts[:2])
+
+
+

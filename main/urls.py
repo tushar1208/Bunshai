@@ -20,6 +20,7 @@ urlpatterns = [
     # Courses & Mentorship Programs
     path('courses/', views.courses, name='courses'),
     path('courses/enroll/', views.course_enroll, name='course_enroll'),
+    path('courses/feedback/', views.course_feedback_submit, name='course_feedback_submit'),
     path('courses/syllabus-request/', views.syllabus_request, name='syllabus_request'),
     path('courses/<slug:course_slug>/syllabus-download/', views.syllabus_download, name='syllabus_download'),
     path('courses/<slug:course_slug>/', views.course_detail, name='course_detail'),

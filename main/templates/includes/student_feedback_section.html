@@ -1,0 +1,122 @@
+{% comment %}Shared Student Feedback Section + Live Submission Form for Courses & Course Detail pages{% endcomment %}
+<section class="student-feedback-section" id="student-feedback">
+    <div class="container">
+        <div class="feedback-header-row">
+            <div>
+                <span class="feedback-eyebrow"><i class="fas fa-comments"></i> Verified Learner Voices</span>
+                <h2>Students Feedback &amp; Cohort Reviews</h2>
+                <p>Hear directly from learners building real projects in our live mentorship cohorts—or share your own experience.</p>
+            </div>
+            <div class="feedback-rating-pill">
+                <i class="fas fa-star"></i>
+                <strong>{{ feedback_avg|default:"5.0" }} / 5.0</strong>
+                <span>(<span id="feedbackTotalCount">{{ feedback_count }}</span> Review{{ feedback_count|pluralize }})</span>
+            </div>
+        </div>
+
+        <div class="feedback-layout-grid">
+            <div class="feedback-list-wrap">
+                <div class="feedback-cards-grid" id="studentFeedbackGrid">
+                    {% for fb in student_feedbacks %}
+                    <article class="feedback-card">
+                        <div class="feedback-card-top">
+                            <div class="feedback-user">
+                                <span class="feedback-avatar">{{ fb.initials }}</span>
+                                <div>
+                                    <strong>{{ fb.student_name }}</strong>
+                                    {% if fb.student_role %}
+                                    <small>{{ fb.student_role }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="feedback-stars" aria-label="{{ fb.rating }} out of 5 stars">
+                                {% for i in "12345" %}
+                                <i class="{% if forloop.counter <= fb.rating %}fas{% else %}far{% endif %} fa-star"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <p class="feedback-quote">“{{ fb.feedback }}”</p>
+                        <div class="feedback-card-footer">
+                            <span class="feedback-course-badge"><i class="fas fa-graduation-cap"></i> {{ fb.course_title }}</span>
+                            <span class="feedback-date">{{ fb.created_at|date:"M d, Y" }}</span>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                {% if not student_feedbacks %}
+                <div class="no-courses-msg" id="noFeedbackMsg">
+                    <i class="fas fa-comment-dots" style="font-size:2rem;color:var(--primary);margin-bottom:10px;"></i>
+                    <h3>Be the first to share feedback</h3>
+                    <p>Submit your cohort review using the form and help upcoming learners choose their track.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <aside class="feedback-form-card">
+                <div class="feedback-form-head">
+                    <h3>Share Your Feedback</h3>
+                    <p>Attended a demo, workshop, or live mentorship cohort? Rate your experience below.</p>
+                </div>
+
+                <form id="studentFeedbackForm" method="POST" action="{% url 'course_feedback_submit' %}" class="bs-elegant-form">
+                    {% csrf_token %}
+                    <div style="display:none;"><input type="text" name="honeypot" tabindex="-1" autocomplete="off"></div>
+                    <input type="hidden" id="feedbackRatingInput" name="rating" value="5">
+
+                    <div class="form-group">
+                        <label>Your Rating *</label>
+                        <div class="star-rating-picker" id="feedbackStarPicker" role="radiogroup" aria-label="Course rating">
+                            <button type="button" data-rating="1" aria-label="1 star"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="2" aria-label="2 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="3" aria-label="3 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="4" aria-label="4 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" data-rating="5" class="active" aria-label="5 stars"><i class="fas fa-star"></i></button>
+                            <span class="star-rating-label" id="feedbackRatingLabel">5 / 5 — Excellent</span>
+                        </div>
+                    </div>
+
+                    <div class="bs-form-grid">
+                        <div class="form-group">
+                            <label for="fbName">Your Full Name *</label>
+                            <input id="fbName" type="text" name="student_name" placeholder="e.g. Ananya Roy" required class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="fbRole">Current Role / Batch</label>
+                            <input id="fbRole" type="text" name="student_role" placeholder="e.g. Data Analyst / B.Tech" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fbEmail">Email Address * <small style="font-weight:400;color:#64748b;">(kept private)</small></label>
+                        <input id="fbEmail" type="email" name="student_email" placeholder="you@example.com" required class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fbCourse">Mentorship Program *</label>
+                        <select id="fbCourse" name="course_slug" required class="form-input">
+                            {% for group in nav_course_groups %}
+                            <optgroup label="{{ group.name }}">
+                                {% for c in group.courses %}
+                                <option value="{{ c.slug }}" {% if course and course.slug == c.slug %}selected{% endif %}>{{ c.title }}</option>
+                                {% endfor %}
+                            </optgroup>
+                            {% endfor %}
+                            <option value="general" {% if not course %}selected{% endif %}>General Mentorship Experience</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fbMessage">Your Feedback *</label>
+                        <textarea id="fbMessage" name="feedback" rows="3" placeholder="What stood out about the mentors, projects, or curriculum?" required minlength="10" class="form-input"></textarea>
+                    </div>
+
+                    <button type="submit" class="bs-submit-btn">
+                        <span>Submit Your Feedback</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </aside>
+        </div>
+    </div>
+</section>

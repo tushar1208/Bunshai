@@ -1,9 +1,10 @@
 # main/forms.py
 import re
 from django import forms
+from .courses_data import COURSES_BY_SLUG
 from .models import (
     ContactMessage, ServiceInquiry, ProposalRequest, CareerApplication,
-    CourseEnrollment, SyllabusDownload,
+    CourseEnrollment, SyllabusDownload, StudentFeedback,
 )
 
 TEXT = {'class': 'form-control'}
@@ -167,3 +168,42 @@ class SyllabusDownloadForm(forms.ModelForm):
 
     def clean_phone(self):
         return _clean_phone(self.cleaned_data.get('phone'), required=True)
+
+
+class StudentFeedbackForm(forms.ModelForm):
+    honeypot = forms.CharField(required=False, widget=forms.HiddenInput, label='')
+
+    class Meta:
+        model = StudentFeedback
+        fields = ['student_name', 'student_email', 'student_role', 'course_slug', 'rating', 'feedback']
+
+    def clean_honeypot(self):
+        if self.cleaned_data.get('honeypot'):
+            raise forms.ValidationError("Spam detected.")
+        return ''
+
+    def clean_student_name(self):
+        name = self.cleaned_data['student_name'].strip()
+        if len(name) < 2:
+            raise forms.ValidationError("Please enter your full name (minimum 2 characters)")
+        return name
+
+    def clean_course_slug(self):
+        slug = self.cleaned_data['course_slug'].strip()
+        if slug != 'general' and slug not in COURSES_BY_SLUG:
+            raise forms.ValidationError("Please select a valid mentorship program.")
+        return slug
+
+    def clean_rating(self):
+        rating = self.cleaned_data.get('rating')
+        if rating is None or int(rating) < 1 or int(rating) > 5:
+            raise forms.ValidationError("Rating must be between 1 and 5 stars.")
+        return int(rating)
+
+    def clean_feedback(self):
+        text = self.cleaned_data['feedback'].strip()
+        if len(text) < 10:
+            raise forms.ValidationError("Please share at least 10 characters of feedback.")
+        if len(text) > 1500:
+            raise forms.ValidationError("Feedback must be under 1500 characters.")
+        return text

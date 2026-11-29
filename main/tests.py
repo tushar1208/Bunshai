@@ -1187,6 +1187,82 @@ class RenderDeploymentAndMobileMenuTests(TestCase):
         self.assertIn("openModal('courseTimedModal')", site_js)
         self.assertIn('border-radius: 999px', theme_css)
 
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        GOOGLE_SHEET_ID='',
+    )
+    def test_student_feedback_submit_display_and_admin_delete(self):
+        from main.models import StudentFeedback
+
+        course_slug = COURSES[0]['slug']
+        courses_resp = self.client.get('/courses/')
+        self.assertEqual(courses_resp.status_code, 200)
+        self.assertContains(courses_resp, 'id="studentFeedbackForm"')
+        self.assertContains(courses_resp, 'Students Feedback')
+
+        detail_resp = self.client.get(f'/courses/{course_slug}/')
+        self.assertEqual(detail_resp.status_code, 200)
+        self.assertContains(detail_resp, 'id="studentFeedbackForm"')
+
+        # Invalid feedback (too short & honeypot) rejected
+        bad_resp = self.client.post(
+            '/courses/feedback/',
+            {
+                'student_name': 'A',
+                'student_email': 'bad@example.com',
+                'course_slug': course_slug,
+                'rating': 5,
+                'feedback': 'short',
+                'honeypot': '',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(bad_resp.status_code, 400)
+
+        # Valid feedback submission creates DB row and renders on Courses pages
+        good_resp = self.client.post(
+            '/courses/feedback/',
+            {
+                'student_name': 'Meera Krishnan',
+                'student_email': 'meera.private@example.com',
+                'student_role': 'Growth Marketer',
+                'course_slug': course_slug,
+                'rating': 5,
+                'feedback': 'Hands-on mentorship projects and weekly live critiques helped me transition smoothly.',
+                'honeypot': '',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(good_resp.status_code, 200)
+        payload = good_resp.json()
+        self.assertTrue(payload['success'])
+        self.assertEqual(payload['feedback_item']['student_name'], 'Meera Krishnan')
+
+        fb_obj = StudentFeedback.objects.get(student_email='meera.private@example.com')
+        updated_courses = self.client.get('/courses/')
+        self.assertContains(updated_courses, 'Meera Krishnan')
+        self.assertContains(updated_courses, 'Hands-on mentorship projects')
+        self.assertNotContains(updated_courses, 'meera.private@example.com')
+
+        # Admin can view and delete student feedback from backend
+        admin_user = User.objects.create_superuser('fbadmin', 'fb@example.com', 'StrongPass123!')
+        self.client.force_login(admin_user)
+        changelist = self.client.get('/admin/main/studentfeedback/')
+        self.assertEqual(changelist.status_code, 200)
+        self.assertContains(changelist, 'Meera Krishnan')
+        self.assertContains(changelist, f'/admin/main/studentfeedback/{fb_obj.pk}/delete/')
+
+        del_resp = self.client.post(
+            f'/admin/main/studentfeedback/{fb_obj.pk}/delete/',
+            {'post': 'yes'},
+            follow=True,
+        )
+        self.assertEqual(del_resp.status_code, 200)
+        self.assertFalse(StudentFeedback.objects.filter(pk=fb_obj.pk).exists())
+
+        after_delete = Client().get('/courses/')
+        self.assertNotContains(after_delete, 'Meera Krishnan')
+
 
 
 

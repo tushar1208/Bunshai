@@ -50,6 +50,9 @@ SHEET_SPEC = {
     'whatsapp_messages': [('Direction', 'direction'), ('Phone', 'phone'),
                           ('Contact Name', 'contact_name'), ('Type', 'message_type'),
                           ('Body', 'body'), ('Status', 'status'), ('Source', 'source')],
+    'student_feedback': [('Student Name', 'student_name'), ('Email', 'student_email'),
+                         ('Role', 'student_role'), ('Course', 'course_title'),
+                         ('Rating', 'rating'), ('Feedback', 'feedback')],
 }
 
 HEADERS = ['Timestamp', 'Name', 'Email', 'Phone', 'Data']

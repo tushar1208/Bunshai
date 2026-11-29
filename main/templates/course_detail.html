@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/courses.css' %}?v=20261129">
+<link rel="stylesheet" href="{% static 'css/courses.css' %}?v=20261129b">
 {% endblock %}
 
 {% block content %}
@@ -408,6 +408,9 @@
         </div>
     </div>
 </section>
+
+<!-- Student Feedback -->
+{% include 'includes/student_feedback_section.html' %}
 
 <!-- Related Programs -->
 <section class="course-detail-section alt">

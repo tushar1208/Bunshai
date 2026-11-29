@@ -147,6 +147,89 @@
                 closeModal(document.getElementById('courseTimedModal'));
             },
         },
+        studentFeedbackForm: {
+            url: '/courses/feedback/',
+            ok: (data) => {
+                if (data.feedback_item) {
+                    const item = data.feedback_item;
+                    const grid = document.getElementById('studentFeedbackGrid');
+                    const emptyBox = document.getElementById('noFeedbackMsg');
+                    if (emptyBox) emptyBox.remove();
+                    if (grid) {
+                        const card = document.createElement('article');
+                        card.className = 'feedback-card';
+
+                        const top = document.createElement('div');
+                        top.className = 'feedback-card-top';
+
+                        const user = document.createElement('div');
+                        user.className = 'feedback-user';
+                        const avatar = document.createElement('span');
+                        avatar.className = 'feedback-avatar';
+                        avatar.textContent = item.initials || 'ST';
+                        const info = document.createElement('div');
+                        const nameEl = document.createElement('strong');
+                        nameEl.textContent = item.student_name || '';
+                        info.appendChild(nameEl);
+                        if (item.student_role) {
+                            const roleEl = document.createElement('small');
+                            roleEl.textContent = item.student_role;
+                            info.appendChild(roleEl);
+                        }
+                        user.appendChild(avatar);
+                        user.appendChild(info);
+
+                        const stars = document.createElement('div');
+                        stars.className = 'feedback-stars';
+                        const ratingNum = Number(item.rating) || 5;
+                        for (let i = 1; i <= 5; i++) {
+                            const icon = document.createElement('i');
+                            icon.className = (i <= ratingNum ? 'fas' : 'far') + ' fa-star';
+                            stars.appendChild(icon);
+                        }
+
+                        top.appendChild(user);
+                        top.appendChild(stars);
+
+                        const quote = document.createElement('p');
+                        quote.className = 'feedback-quote';
+                        quote.textContent = '\u201C' + (item.feedback || '') + '\u201D';
+
+                        const footer = document.createElement('div');
+                        footer.className = 'feedback-card-footer';
+                        const courseBadge = document.createElement('span');
+                        courseBadge.className = 'feedback-course-badge';
+                        const gradIcon = document.createElement('i');
+                        gradIcon.className = 'fas fa-graduation-cap';
+                        courseBadge.appendChild(gradIcon);
+                        courseBadge.appendChild(document.createTextNode(' ' + (item.course_title || '')));
+                        const dateEl = document.createElement('span');
+                        dateEl.className = 'feedback-date';
+                        dateEl.textContent = item.created_at_display || 'Just now';
+                        footer.appendChild(courseBadge);
+                        footer.appendChild(dateEl);
+
+                        card.appendChild(top);
+                        card.appendChild(quote);
+                        card.appendChild(footer);
+                        grid.prepend(card);
+                    }
+                    const countEl = document.getElementById('feedbackTotalCount');
+                    if (countEl) {
+                        const prev = parseInt(countEl.textContent, 10) || 0;
+                        countEl.textContent = String(prev + 1);
+                    }
+                }
+                const ratingInput = document.getElementById('feedbackRatingInput');
+                if (ratingInput) ratingInput.value = '5';
+                const picker = document.getElementById('feedbackStarPicker');
+                if (picker) {
+                    picker.querySelectorAll('button[data-rating]').forEach(b => b.classList.add('active'));
+                }
+                const label = document.getElementById('feedbackRatingLabel');
+                if (label) label.textContent = '5 / 5 — Excellent';
+            },
+        },
         syllabusDownloadForm: {
             url: '/courses/syllabus-request/',
             ok: (data) => {
@@ -316,6 +399,40 @@
 
         const year = document.getElementById('currentYear');
         if (year) year.textContent = new Date().getFullYear();
+
+        // Interactive 5-star rating picker for Courses student feedback form
+        const starPicker = document.getElementById('feedbackStarPicker');
+        const ratingInput = document.getElementById('feedbackRatingInput');
+        const ratingLabel = document.getElementById('feedbackRatingLabel');
+        const ratingLabels = {
+            1: '1 / 5 — Needs Improvement',
+            2: '2 / 5 — Fair',
+            3: '3 / 5 — Good',
+            4: '4 / 5 — Very Good',
+            5: '5 / 5 — Excellent',
+        };
+        if (starPicker && ratingInput) {
+            const starBtns = starPicker.querySelectorAll('button[data-rating]');
+            const paintStars = (val) => {
+                starBtns.forEach(b => {
+                    b.classList.toggle('active', parseInt(b.dataset.rating, 10) <= val);
+                });
+                if (ratingLabel) ratingLabel.textContent = ratingLabels[val] || '';
+            };
+            starBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = parseInt(btn.dataset.rating, 10) || 5;
+                    ratingInput.value = String(val);
+                    paintStars(val);
+                });
+                btn.addEventListener('mouseenter', () => {
+                    paintStars(parseInt(btn.dataset.rating, 10) || 5);
+                });
+            });
+            starPicker.addEventListener('mouseleave', () => {
+                paintStars(parseInt(ratingInput.value, 10) || 5);
+            });
+        }
 
         // Sync timed course popup dropdown & pre-select current course on course detail pages
         const courseTimedSelect = document.getElementById('courseTimedSelect');
