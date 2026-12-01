@@ -461,6 +461,7 @@
     flex-direction: column;
     max-height: 92dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .popup-left,
@@ -468,11 +469,30 @@
   .popup-right,
   .bs-modal-body {
     width: 100%;
+    flex: 0 0 auto;
   }
 
   .popup-left,
   .bs-modal-hero {
     padding: 22px 20px;
+    overflow: visible;
+    min-height: min-content;
+  }
+
+  .bs-modal-hero h3,
+  .popup-image-overlay h3 {
+    font-size: 1.25rem;
+    overflow-wrap: break-word;
+  }
+
+  .bs-card-banner,
+  .bs-card-body {
+    flex: 0 0 auto;
+  }
+
+  .bs-modal-card {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .popup-image {

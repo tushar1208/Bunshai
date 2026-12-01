@@ -1094,6 +1094,10 @@ class RenderDeploymentAndMobileMenuTests(TestCase):
         self.assertIn("window.innerWidth > 992", site_js)
         self.assertIn("scrollIntoView", site_js)
 
+        popup_css = (static_root / 'css' / 'proposal_popup.css').read_text(encoding='utf-8')
+        self.assertIn('white-space: normal', responsive_css)
+        self.assertIn('flex: 0 0 auto', popup_css)
+
     def test_env_bool_and_asgi_startup_bootstrap(self):
         import importlib
         import os
