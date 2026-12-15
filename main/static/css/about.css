@@ -443,6 +443,35 @@
     transform: scale(1.05);
 }
 
+.member-symbol-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 25% 20%, rgba(245, 158, 11, 0.2), transparent 55%),
+                linear-gradient(135deg, #0a0f1e 0%, #240c1f 55%, #680c2a 100%);
+}
+
+.member-symbol-box .symbol-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(245, 158, 11, 0.65);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: #fde68a;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease;
+}
+
+.team-member:hover .member-symbol-box .symbol-ring {
+    transform: scale(1.06);
+}
+
 .member-info {
     padding: 25px;
 }

@@ -319,12 +319,6 @@ def company_profile(request):
 
 
 @ensure_csrf_cookie
-def md_profile(request):
-    log_page_view(request)
-    return render(request, 'md-profile.html')
-
-
-@ensure_csrf_cookie
 def team(request):
     log_page_view(request)
     return render(request, 'team.html')

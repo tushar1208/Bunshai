@@ -24,7 +24,6 @@ L_COURSES = ('All Courses', '/courses/')
 L_SERVICES = ('Our Services', '/services/')
 L_ABOUT = ('About Us', '/about/')
 L_TEAM = ('Our Team', '/team/')
-L_MD = ('MD Profile', '/md-profile/')
 L_CAREER = ('Careers', '/career/')
 L_SUPPORT = ('Support Center', '/support/')
 
@@ -73,26 +72,25 @@ STATIC_ENTRIES = [
     _entry(
         'team', 'Leadership team',
         ['team', 'our team', 'leadership', 'leaders', 'directors', 'management', 'staff', 'who works', 'people',
-         'experience of team', 'team members', 'who leads', 'who runs', 'tushar', 'devkaran'],
+         'experience of team', 'team members', 'who leads', 'who runs', 'shubham', 'chadda'],
         "Our leadership team:\n"
-        "• Er. Tushar Devkaran (Managing Director) - 4+ years of experience (MBA & B.Tech), leads vision, strategy and partnerships.\n"
+        "• Managing Director - 4+ years of experience (MBA & B.Tech), leads vision, strategy and partnerships.\n"
         "• Technical Director - 3+ years of experience, owns architecture, cloud and security standards.\n"
-        "• Creative Director - 4+ years of experience, leads brand, UI/UX and digital creative.\n"
+        "• Shubham Chadda (Creative Director) - 4+ years of experience, leads brand, UI/UX and digital creative.\n"
         "• Development Team Head - 3+ years of experience, leads our engineers and delivery quality.\n\n"
         "See the full team page for responsibilities and expertise of each leader.",
-        [L_TEAM, L_MD],
+        [L_TEAM, L_ABOUT],
         ['Tell me about the Managing Director', 'How can I join your team?']),
     _entry(
         'md', 'Managing Director',
-        ['managing director', 'md', 'founder', 'ceo', 'owner', 'md profile', 'director profile', 'who is the md',
-         'tushar', 'devkaran', 'tushar devkaran', 'er. tushar devkaran',
+        ['managing director', 'md', 'founder', 'ceo', 'owner', 'director profile', 'who is the md',
          'education of md', 'md education', 'md experience', 'mba', 'btech', 'b.tech', 'keynote', 'speaker',
-         'certifications', 'day in the life', 'daily routine'],
-        "Our Managing Director, Er. Tushar Devkaran, has 4+ years of professional experience and holds two degrees - an MBA and a "
+         'certifications'],
+        "Our Managing Director has 4+ years of professional experience and holds two degrees - an MBA and a "
         "B.Tech - along with several professional certifications (cloud, project management and agile). "
         "He has been a Keynote Speaker at an International Conference and is hands-on in strategy, client "
-        "relationships and mentoring.\n\nThe MD profile page also has a realistic 'A Day in the Life' timeline.",
-        [L_MD, L_TEAM],
+        "relationships and mentoring.",
+        [L_TEAM, L_ABOUT],
         ['Who else is on the leadership team?']),
     _entry(
         'tech_director', 'Technical Director',
@@ -102,8 +100,9 @@ STATIC_ENTRIES = [
         [L_TEAM]),
     _entry(
         'creative_director', 'Creative Director',
-        ['creative director', 'designer', 'design lead', 'ui ux', 'brand design', 'design head'],
-        "Our Creative Director has 4+ years of experience and leads brand identity, UI/UX design and digital "
+        ['creative director', 'shubham', 'chadda', 'shubham chadda', 'designer', 'design lead', 'ui ux',
+         'brand design', 'design head'],
+        "Our Creative Director, Shubham Chadda, has 4+ years of experience and leads brand identity, UI/UX design and digital "
         "creative so every product feels intuitive and beautiful.",
         [L_TEAM]),
     _entry(

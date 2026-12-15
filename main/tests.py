@@ -150,7 +150,7 @@ class BunshaiSiteTestCase(TestCase):
 
     def test_all_public_get_routes(self):
         static_routes = [
-            '/', '/about/', '/company-profile/', '/md-profile/', '/team/',
+            '/', '/about/', '/company-profile/', '/team/',
             '/services/', '/courses/', '/courses/?category=cloud-computing',
             '/contact/', '/subscribe/', '/career/',
             '/privacy/', '/terms/', '/support/', '/sitemap/',
@@ -403,19 +403,28 @@ class BunshaiSiteTestCase(TestCase):
 
         team = ask('how much experience does the creative director have', sid)
         self.assertIn('4+', team['response'])
+        self.assertIn('Shubham Chadda', team['response'])
         self.assertFalse(team['fallback'])
         md = ask('what is the education of the managing director', sid)
-        self.assertIn('Er. Tushar Devkaran', md['response'])
+        self.assertNotIn('Tushar', md['response'])
         self.assertIn('MBA', md['response'])
         self.assertIn('B.Tech', md['response'])
         self.assertNotIn('Computer Science', md['response'])
         self.assertIn('2025', ask('what is your story', sid)['response'])
 
-        for md_path in ('/md-profile/', '/about/', '/team/'):
+        for md_path in ('/about/', '/team/'):
             page = self.client.get(md_path)
             self.assertEqual(page.status_code, 200)
-            self.assertContains(page, 'Er. Tushar Devkaran')
+            self.assertContains(page, 'Managing Director')
+            self.assertContains(page, 'fa-user-tie')
+            self.assertNotContains(page, 'md-photo.jpg')
+            self.assertNotContains(page, 'Tushar Devkaran')
+            self.assertContains(page, 'Shubham Chadda')
+            self.assertContains(page, 'shubham-chadda.jpg')
             self.assertNotContains(page, 'Computer Science')
+            self.assertNotContains(page, '/md-profile/')
+
+        self.assertEqual(self.client.get('/md-profile/').status_code, 404)
 
         # Unanswerable question -> redirect to the contact form + stored in DB
         miss = ask('who won the football world cup in 2018?', sid, user_info={'email': 'lead@example.com'})
@@ -855,7 +864,7 @@ class SiteMetricsAndUiRegressionTests(TestCase):
         self.assertContains(home, '/services/cybersecurity/')
         self.assertNotContains(home, 'randomuser.me')
 
-        for path in ('/', '/about/', '/contact/', '/md-profile/', '/subscribe/'):
+        for path in ('/', '/about/', '/contact/', '/team/', '/subscribe/'):
             resp = self.client.get(path)
             self.assertEqual(resp.status_code, 200)
             self.assertNotContains(resp, 'https://twitter.com"')
@@ -926,8 +935,10 @@ class BlogAndVideoOptimizationTests(TestCase):
             self.assertContains(detail_resp, 'FAQPage')
 
         # Weekly auto-rotation changes spotlight across consecutive weeks while preserving permanent URLs
-        week_one = get_weekly_blog_feed(today=date(2026, 11, 26))
-        week_two = get_weekly_blog_feed(today=date(2026, 12, 3))
+        from django.utils import timezone
+        ref_today = timezone.localdate()
+        week_one = get_weekly_blog_feed(today=ref_today)
+        week_two = get_weekly_blog_feed(today=ref_today + timedelta(days=7))
         self.assertNotEqual(
             week_one['featured_post'].slug,
             week_two['featured_post'].slug,
@@ -940,11 +951,11 @@ class BlogAndVideoOptimizationTests(TestCase):
             slug='future-scheduled-post',
             category='AI & Automation',
             excerpt='Scheduled article test.',
-            publish_date=date(2026, 12, 20),
+            publish_date=ref_today + timedelta(days=14),
             is_published=True,
         )
-        before_feed = get_weekly_blog_feed(today=date(2026, 12, 3))
-        after_feed = get_weekly_blog_feed(today=date(2026, 12, 21))
+        before_feed = get_weekly_blog_feed(today=ref_today + timedelta(days=7))
+        after_feed = get_weekly_blog_feed(today=ref_today + timedelta(days=15))
         self.assertNotIn(future_post.slug, [p.slug for p in before_feed['all_posts']])
         self.assertIn(future_post.slug, [p.slug for p in after_feed['all_posts']])
 
